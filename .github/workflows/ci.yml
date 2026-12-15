@@ -1261,8 +1261,7 @@ jobs:
       repo-name: ZhEaIsNsAaBn.EFCore
       name: ZhEaIsNsAaBn.EFCore.Identity
       package: EFCore.Identity
-      description: 'Opt-in PhoneNumber columns for EF Core - E.164 text via libphonenumber, configurable default region. Package: ZhEaIsNsAaBn.EFCore.Identity.'
-      description: 'Opt-in PhoneNumber columns for EF Core - E.164 text via libphonenumber, configurable default region. Package: ZhEaIsNsAaBn.EFCore.Identity.'
+      description: 'Opt-in ASP.NET Core Identity base DbContexts for ZhEaIsNsAaBn.EFCore - shared model conventions, sealed OnModelCreating. Package: ZhEaIsNsAaBn.EFCore.Identity.'
       version: ${{ needs.build.outputs.efcoreidentity_version }}
       status: ${{ needs.build.outputs.status }}
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
