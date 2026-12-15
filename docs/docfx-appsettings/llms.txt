@@ -1,0 +1,13 @@
+# ZhEaIsNsAaBn.APPSettings
+
+> Application settings building blocks: per-environment values (Dev, UAT, Production) picked by the bound EnvironmentSettings, falling back to UAT. Zero dependencies. Targets net8.0 and net10.0.
+
+## Docs
+
+- [Overview](https://hassanragai.dev/Documentations/EFCore/APPSettings/): install, quick start, configuration.
+- [Getting started](https://hassanragai.dev/Documentations/EFCore/APPSettings/getting-started.html): the guided path.
+
+## API
+
+- [API reference](https://hassanragai.dev/Documentations/EFCore/APPSettings/api/ZhEaIsNsAaBn.APPSettings/): generated from XML docs.
+- [NuGet](https://www.nuget.org/packages/ZhEaIsNsAaBn.APPSettings): package page, versions and release notes.

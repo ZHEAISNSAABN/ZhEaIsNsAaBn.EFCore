@@ -4,7 +4,8 @@ EF Core building blocks for .NET: base `DbContext`s, fluent registration, `DbCon
 ## Packages
 | Package | What it is | Docs |
 |---|---|---|
-| `ZhEaIsNsAaBn.ViewModels` | Shared models: `PagedResult<T>`, `OrderDirection`, per-environment settings. Zero dependencies. | [ViewModels](https://hassanragai.dev/Documentations/EFCore/ViewModels/) |
+| `ZhEaIsNsAaBn.APPSettings` | Application settings: per-environment values picked by the bound `EnvironmentSettings`. Zero dependencies. | [APPSettings](https://hassanragai.dev/Documentations/EFCore/APPSettings/) |
+| `ZhEaIsNsAaBn.ViewModels` | Shared models: `PagedResult<T>`, `OrderDirection`. Zero dependencies. | [ViewModels](https://hassanragai.dev/Documentations/EFCore/ViewModels/) |
 | `ZhEaIsNsAaBn.EFCore` | The provider-neutral core: base contexts, builder, extensions, auditing, soft delete, error ladder. | [EFCore](https://hassanragai.dev/Documentations/EFCore/EFCore/) |
 | `ZhEaIsNsAaBn.EFCore.Identity` | Opt-in ASP.NET Core Identity base `DbContext`s with the shared conventions. Core stays Identity-free. | [EFCore.Identity](https://hassanragai.dev/Documentations/EFCore/EFCore.Identity/) |
 | `ZhEaIsNsAaBn.EFCore.PhoneNumbers` | Opt-in `PhoneNumber` columns as E.164 text (libphonenumber), configurable default region. Core stays libphonenumber-free. | [EFCore.PhoneNumbers](https://hassanragai.dev/Documentations/EFCore/EFCore.PhoneNumbers/) |

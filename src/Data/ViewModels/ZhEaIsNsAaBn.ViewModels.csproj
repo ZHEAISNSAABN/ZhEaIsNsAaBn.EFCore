@@ -7,11 +7,11 @@
     <RootNamespace>ZhEaIsNsAaBn.ViewModels</RootNamespace>
     <VersionPrefix>0.9.0</VersionPrefix>
     <Title>ViewModels - Shared models for .NET apps</Title>
-    <Description>Shared models for .NET apps: paged results, sort direction and per-environment settings. Zero dependencies, net8.0 and net10.0.</Description>
-    <PackageTags>dotnet;csharp;viewmodels;paging;settings;zheaisnsaabn</PackageTags>
+    <Description>Shared models for .NET apps: paged results and sort direction. Zero dependencies, net8.0 and net10.0.</Description>
+    <PackageTags>dotnet;csharp;viewmodels;paging;sorting;zheaisnsaabn</PackageTags>
     <PackageProjectUrl>https://hassanragai.dev/Documentations/EFCore/ViewModels/</PackageProjectUrl>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>First release: PagedResult, OrderDirection and per-environment settings, zero dependencies, net8.0 and net10.0.</PackageReleaseNotes>
+    <PackageReleaseNotes>First release: PagedResult and OrderDirection, zero dependencies, net8.0 and net10.0.</PackageReleaseNotes>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 
