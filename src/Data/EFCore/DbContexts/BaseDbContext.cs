@@ -62,7 +62,7 @@ public abstract class BaseDbContext< TAppDbContext > : DbContext
     {
         ArgumentNullException.ThrowIfNull( modelBuilder );
 
-        BaseDbContextConfiguration.OnModelCreating( modelBuilder, CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider(), Conventions );
+        modelBuilder.ApplyModelConventions( CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider(), Conventions );
 
 
         base.OnModelCreating( modelBuilder );

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFrameworks, metadata and packaging come from Directory.Build.props -->
+  <PropertyGroup>
+    <PackageId>ZhEaIsNsAaBn.EFCore.Identity</PackageId>
+    <AssemblyName>ZhEaIsNsAaBn.EFCore.Identity</AssemblyName>
+    <RootNamespace>ZhEaIsNsAaBn.EFCore</RootNamespace>
+    <VersionPrefix>0.9.0</VersionPrefix>
+    <Title>EFCore.Identity - ASP.NET Core Identity DbContexts for ZhEaIsNsAaBn.EFCore</Title>
+    <Description>Opt-in ASP.NET Core Identity base DbContexts for ZhEaIsNsAaBn.EFCore: BaseIdentityDbContext with the shared model conventions and sealed OnModelCreating. Separate package on purpose, so apps without Identity never carry Microsoft.AspNetCore.Identity.EntityFrameworkCore through the core package. net8.0 and net10.0.</Description>
+    <PackageTags>dotnet;csharp;efcore;entity-framework-core;aspnetcore;identity;zheaisnsaabn</PackageTags>
+    <PackageProjectUrl>https://hassanragai.dev/Documentations/EFCore/EFCore.Identity/</PackageProjectUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>First release: BaseIdentityDbContext (all generic variants) extracted from ZhEaIsNsAaBn.EFCore into its own opt-in package, so the core package carries no ASP.NET Core Identity dependency. net8.0 and net10.0.</PackageReleaseNotes>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EFCore\ZhEaIsNsAaBn.EFCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>

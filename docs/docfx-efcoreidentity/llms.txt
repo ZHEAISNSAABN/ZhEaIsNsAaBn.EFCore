@@ -1,0 +1,13 @@
+# ZhEaIsNsAaBn.EFCore.Identity
+
+> Opt-in ASP.NET Core Identity base DbContexts for ZhEaIsNsAaBn.EFCore: BaseIdentityDbContext with the shared model conventions and sealed OnModelCreating. Core carries no Identity dependency. Targets net8.0 and net10.0.
+
+## Docs
+
+- [Overview](https://hassanragai.dev/Documentations/EFCore/EFCore.Identity/): install, quick start, conventions.
+- [Getting started](https://hassanragai.dev/Documentations/EFCore/EFCore.Identity/getting-started.html): the guided path.
+
+## API
+
+- [API reference](https://hassanragai.dev/Documentations/EFCore/EFCore.Identity/api/ZhEaIsNsAaBn.EFCore.Identity/): generated from XML docs.
+- [NuGet](https://www.nuget.org/packages/ZhEaIsNsAaBn.EFCore.Identity): package page, versions and release notes.

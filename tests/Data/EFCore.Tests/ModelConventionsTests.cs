@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -216,18 +215,6 @@ public class ModelConventionsTests
         } );
     }
 
-    [ Test ]
-    public void IdentityContext_ConventionsOverrideApplies()
-    {
-        using var context = new ConventionIdentityDbContext(
-            new DbContextOptionsBuilder<ConventionIdentityDbContext>().UseSqlServer( UnusedConnectionString ).Options );
-
-
-        Assert.That( Order( context ).FindProperty( nameof( ConventionOrder.Price ) )!.GetPrecision(), Is.Null,
-                     "None preset on the Identity base context" );
-    }
-
-
     private static ConventionDbContext Create( ModelConventions conventions, bool withSqlServerDefaults = false )
         => new( Options<ConventionDbContext>( withSqlServerDefaults ), conventions );
 
@@ -281,17 +268,6 @@ public sealed class DefaultConventionDbContext( DbContextOptions<DefaultConventi
 
     public DbSet<ConventionToken> Tokens => Set<ConventionToken>();
 
-}
-
-public sealed class ConventionIdentityDbContext( DbContextOptions<ConventionIdentityDbContext> options )
-    : BaseIdentityDbContext<ConventionIdentityDbContext, IdentityUser>( options, typeof( ConventionIdentityDbContext ).Assembly )
-{
-    public DbSet<ConventionOrder> Orders => Set<ConventionOrder>();
-
-    public DbSet<ConventionCustomer> Customers => Set<ConventionCustomer>();
-
-
-    protected override ModelConventions Conventions => ModelConventions.None;
 }
 
 internal sealed class ConventionsModelCacheKeyFactory : IModelCacheKeyFactory

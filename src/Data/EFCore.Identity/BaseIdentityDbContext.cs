@@ -95,7 +95,7 @@ public abstract class BaseIdentityDbContext< TAppDbContext, TIdentityUser, TIden
     {
         ArgumentNullException.ThrowIfNull( builder );
 
-        BaseDbContextConfiguration.OnModelCreating( builder, CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider(), Conventions );
+        builder.ApplyModelConventions( CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider(), Conventions );
 
 
         base.OnModelCreating( builder );
