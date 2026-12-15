@@ -13,18 +13,29 @@ internal static class BaseDbContextConfiguration
     private const int ULongLength = 20;
 
 
-    internal static void OnModelCreating( ModelBuilder modelBuilder, Action<ModelBuilder> customConfiguration, Assembly configurationAssembly, IModelDefaultsProvider? defaults )
+    internal static void OnModelCreating( ModelBuilder modelBuilder, Action<ModelBuilder> customConfiguration, Assembly configurationAssembly, IModelDefaultsProvider? defaults, ModelConventions conventions )
     {
-        ConfigureBaseEntityDefaults( modelBuilder, defaults?.CreatedDateDefaultSql );
-        ConfigureDecimalProperties( modelBuilder );
-        ConfigureDeleteBehaviors( modelBuilder );
+        if ( conventions.BaseEntityDefaults ) { ConfigureBaseEntityDefaults( modelBuilder, defaults?.CreatedDateDefaultSql ); }
+
+        if ( conventions.DecimalPrecision ) { ConfigureDecimalProperties( modelBuilder, conventions.DecimalPrecisionValue, conventions.DecimalScale ); }
+
+        if ( conventions.RestrictDeleteBehaviors ) { ConfigureDeleteBehaviors( modelBuilder ); }
+
 
         customConfiguration( modelBuilder );
-        modelBuilder.ApplyConfigurationsFromAssembly( configurationAssembly );
 
-        ConfigureOwnershipDeleteBehaviors( modelBuilder );
-        ConfigureStatus( modelBuilder );
-        ConfigureGuidId( modelBuilder, defaults?.GuidKeyDefaultSql );
+        if ( conventions.ApplyConfigurationsFromAssembly ) { modelBuilder.ApplyConfigurationsFromAssembly( configurationAssembly ); }
+
+
+        if ( conventions.OwnershipClientCascade ) { ConfigureOwnershipDeleteBehaviors( modelBuilder ); }
+
+        if ( conventions.EnumsAsText ) { ConfigureEnumsProperties( modelBuilder ); }
+
+        if ( conventions.UlongAsText ) { ConfigureUlongProperties( modelBuilder ); }
+
+        if ( conventions.StatusUserMaxLength ) { ConfigureStatus( modelBuilder, conventions.StatusUserMaxLengthValue ); }
+
+        if ( conventions.GuidKeyDefaultSql ) { ConfigureGuidId( modelBuilder, defaults?.GuidKeyDefaultSql ); }
     }
 
     internal static void ConfigureEnumsProperties( ModelBuilder modelBuilder )
@@ -68,14 +79,14 @@ internal static class BaseDbContextConfiguration
         }
     }
 
-    private static void ConfigureDecimalProperties( ModelBuilder modelBuilder )
+    private static void ConfigureDecimalProperties( ModelBuilder modelBuilder, int precision, int scale )
     {
         foreach ( var property in modelBuilder.Model.GetEntityTypes()
                                               .SelectMany( t => t.GetProperties() )
                                               .Where( p => p.ClrType == typeof( decimal ) || p.ClrType == typeof( decimal? ) ) )
         {
-            property.SetPrecision( 18 );
-            property.SetScale( 2 );
+            property.SetPrecision( precision );
+            property.SetScale( scale );
         }
     }
 
@@ -114,11 +125,11 @@ internal static class BaseDbContextConfiguration
         }
     }
 
-    private static void ConfigureStatus( ModelBuilder modelBuilder )
+    private static void ConfigureStatus( ModelBuilder modelBuilder, int maxLength )
     {
         foreach ( var entity in modelBuilder.Model.GetEntityTypes() )
         {
-            entity.FindProperty( nameof( IStatusEntity.StatusUser ) )?.SetMaxLength( 50 );
+            entity.FindProperty( nameof( IStatusEntity.StatusUser ) )?.SetMaxLength( maxLength );
         }
     }
 }

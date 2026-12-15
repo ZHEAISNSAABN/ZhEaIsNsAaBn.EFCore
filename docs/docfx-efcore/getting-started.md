@@ -11,7 +11,7 @@ services.AddEFCore()
 `With*` calls only record; `Build()` performs every `services.Add*`. Provider handlers (`WithSqlServer()`) apply to the most recent `WithDbContext<T>()` and live in that context's own EF service provider, so two contexts can use different providers.
 
 ## 2. Derive from a base context
-`BaseDbContext<T>` (or `BaseIdentityDbContext<...>`) applies the shared conventions: required `CreatedDate`, decimal precision, restrict-delete foreign keys, phone-number converters, provider database defaults. `OnModelCreating` is sealed; override `CustomConfiguration`.
+`BaseDbContext<T>` (or `BaseIdentityDbContext<...>`) applies the shared conventions: required `CreatedDate`, decimal precision, restrict-delete foreign keys, provider database defaults. `OnModelCreating` is sealed; override `CustomConfiguration`. The conventions are configurable, not forced - override `Conventions` with a `ModelConventions` to turn any of them off (or the opt-in `EnumsAsText` / `UlongAsText` on); not overriding keeps the full default set. `PhoneNumber` columns are opt-in through the ZhEaIsNsAaBn.EFCore.PhoneNumbers package.
 
 ## 3. Save and read with results, not exceptions
 `SaveChangesSafeAsync`, `GetTrackingAsync`, `ExecuteInTransactionAsync`, `GetFromSqlAsync` return `LayerResponse`: success with a value, or the classified `Error` (stable code, English message, additional data). Cancellation always propagates.

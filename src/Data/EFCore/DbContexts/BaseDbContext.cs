@@ -5,7 +5,9 @@ namespace ZhEaIsNsAaBn.EFCore;
 /// <summary>
 /// Base <see cref="DbContext"/> with the shared model conventions: required <c>CreatedDate</c>, decimals with precision 18 and
 /// scale 2, restrict-delete foreign keys, and every <see cref="IEntityTypeConfiguration{TEntity}"/> in the configuration
-/// assembly. <c>PhoneNumber</c> columns are opt-in through the ZhEaIsNsAaBn.EFCore.PhoneNumbers package
+/// assembly. Every convention is configurable through <see cref="Conventions"/> (<see cref="ModelConventions"/>);
+/// not overriding it keeps the full default set. <c>PhoneNumber</c> columns are opt-in through the
+/// ZhEaIsNsAaBn.EFCore.PhoneNumbers package
 /// (<c>modelBuilder.ConfigurePhoneNumberProperties()</c> in <see cref="CustomConfiguration"/>); this package carries no
 /// libphonenumber dependency. Database defaults (<c>CreatedDate</c>, sequential Guid keys) come from the provider package, e.g.
 /// <c>UseEFCoreSqlServer()</c> (<c>getdate()</c>, <c>NEWSEQUENTIALID()</c>). Audit fields (<c>UpdatedDate</c> included) are stamped
@@ -47,23 +49,12 @@ public abstract class BaseDbContext< TAppDbContext > : DbContext
     /// <param name="modelBuilder">The model builder.</param>
     public virtual void CustomConfiguration( ModelBuilder modelBuilder ) { }
 
-    /// <summary>Stores every enum property by name as Unicode text of 50 (<c>nvarchar(50)</c> on SQL Server). Call it from <see cref="CustomConfiguration"/> if wanted.</summary>
-    /// <param name="modelBuilder">The model builder.</param>
-    protected virtual void ConfigureEnumsProperties( ModelBuilder modelBuilder )
-    {
-        ArgumentNullException.ThrowIfNull( modelBuilder );
-
-        BaseDbContextConfiguration.ConfigureEnumsProperties( modelBuilder );
-    }
-
-    /// <summary>Stores every <see cref="ulong"/> property as Unicode text of 20 (<c>nvarchar(20)</c> on SQL Server). Call it from <see cref="CustomConfiguration"/> if wanted.</summary>
-    /// <param name="modelBuilder">The model builder.</param>
-    protected virtual void ConfigureUlongProperties( ModelBuilder modelBuilder )
-    {
-        ArgumentNullException.ThrowIfNull( modelBuilder );
-
-        BaseDbContextConfiguration.ConfigureUlongProperties( modelBuilder );
-    }
+    /// <summary>
+    /// Which shared model conventions apply. Not overriding keeps every convention at its default - the
+    /// full-support fallback. Override to turn conventions off (or the opt-in ones on):
+    /// <c>protected override ModelConventions Conventions =&gt; new() { DecimalPrecision = false, EnumsAsText = true };</c>
+    /// </summary>
+    protected virtual ModelConventions Conventions => ModelConventions.Default;
 
     /// <summary>Applies the shared conventions, <see cref="CustomConfiguration"/> and the assembly configurations.</summary>
     /// <param name="modelBuilder">The model builder.</param>
@@ -71,7 +62,7 @@ public abstract class BaseDbContext< TAppDbContext > : DbContext
     {
         ArgumentNullException.ThrowIfNull( modelBuilder );
 
-        BaseDbContextConfiguration.OnModelCreating( modelBuilder, CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider() );
+        BaseDbContextConfiguration.OnModelCreating( modelBuilder, CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider(), Conventions );
 
 
         base.OnModelCreating( modelBuilder );
