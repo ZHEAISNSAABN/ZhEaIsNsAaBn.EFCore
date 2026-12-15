@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.9.0
+- `BaseIdentityDbContext` moved to the new opt-in ZhEaIsNsAaBn.EFCore.Identity package; the core package no longer depends on ASP.NET Core Identity. The conventions pipeline is now public as `modelBuilder.ApplyModelConventions(...)` for contexts that cannot derive from `BaseDbContext<T>`.
 - First release.
 - Model conventions are configurable, not forced: override `Conventions` with a `ModelConventions` (per-convention toggles, decimal precision/scale and StatusUser length values, `Default` / `None` presets). Not overriding keeps the full default set. `EnumsAsText` / `UlongAsText` replace the old `ConfigureEnumsProperties` / `ConfigureUlongProperties` methods and now run after the assembly configurations.
 - PhoneNumber support is not in this package: it is the opt-in ZhEaIsNsAaBn.EFCore.PhoneNumbers package, so core carries no libphonenumber dependency.

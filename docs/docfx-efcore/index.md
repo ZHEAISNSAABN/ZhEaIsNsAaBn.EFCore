@@ -6,6 +6,7 @@ EF Core building blocks: base `DbContext`s, fluent registration, **`DbContext` e
 dotnet add package ZhEaIsNsAaBn.EFCore
 dotnet add package ZhEaIsNsAaBn.EFCore.SqlServer   # SQL Server: error classification, stored procedures, defaults
 dotnet add package ZhEaIsNsAaBn.EFCore.PhoneNumbers   # optional: PhoneNumber columns (libphonenumber)
+dotnet add package ZhEaIsNsAaBn.EFCore.Identity       # optional: ASP.NET Core Identity base contexts
 ```
 
 ## Quick start
@@ -108,7 +109,7 @@ await db.Orders.IgnoreQueryFilters().Where( o => o.Id == id ).RestoreAsync( db )
 | `WithSoftDeleteFilter()` | the `!flag` query filter on this context's model |
 
 ## Model conventions
-`BaseDbContext<T>` and `BaseIdentityDbContext<...>` apply shared conventions around `CustomConfiguration` and the assembly configurations. **Not configuring them keeps the full default set** - the fallback. Override `Conventions` to turn conventions off, or the opt-in ones on:
+`BaseDbContext<T>` (and `BaseIdentityDbContext<...>` from ZhEaIsNsAaBn.EFCore.Identity) apply shared conventions around `CustomConfiguration` and the assembly configurations. **Not configuring them keeps the full default set** - the fallback. Override `Conventions` to turn conventions off, or the opt-in ones on:
 ```csharp
 protected override ModelConventions Conventions => new() { DecimalPrecision = false, EnumsAsText = true };
 // or: protected override ModelConventions Conventions => ModelConventions.None;   // everything off
@@ -146,7 +147,7 @@ Each context picks its provider: `.WithSqlServer()` after its `WithDbContext<T>(
 | `IModelDefaultsProvider` | `CreatedDate` and Guid-key default SQL | no database default (the app sets `CreatedDate`) |
 
 ## Features
-- **`BaseDbContext<T>`, `BaseIdentityDbContext<...>`** - shared model conventions (required `CreatedDate`, decimals precision 18 / scale 2, restrict-delete FKs, provider database defaults), each configurable through `Conventions` / `ModelConventions` with the full set as the fallback (audit fields: `WithAuditing`); `OnModelCreating` is sealed, override `CustomConfiguration`.
+- **`BaseDbContext<T>`** (Identity: `BaseIdentityDbContext<...>` in ZhEaIsNsAaBn.EFCore.Identity) - shared model conventions (required `CreatedDate`, decimals precision 18 / scale 2, restrict-delete FKs, provider database defaults), each configurable through `Conventions` / `ModelConventions` with the full set as the fallback (audit fields: `WithAuditing`); `OnModelCreating` is sealed, override `CustomConfiguration`.
 - **`PhoneNumber` columns are opt-in** - this package has no libphonenumber dependency. Add **ZhEaIsNsAaBn.EFCore.PhoneNumbers** and one line, `modelBuilder.ConfigurePhoneNumberProperties()` in `CustomConfiguration` (optional default region for national-format numbers). Without it, a model with `PhoneNumber` properties fails to build - loud, never a silent wrong mapping.
 - **Saving** (`DbContextSaveExtensions`) - `SaveChangesSafe[Async]` -> `LayerResponse<int>`.
 - **Transactions** (`DbContextTransactionExtensions`) - `ExecuteInTransactionAsync`, `Begin` / `Commit` / `RollbackTransactionSafe[Async]`.
@@ -161,6 +162,5 @@ Each context picks its provider: `.WithSqlServer()` after its `WithDbContext<T>(
 
 ## Dependencies
 - `Microsoft.EntityFrameworkCore.Relational` - data access (no database driver)
-- `Microsoft.AspNetCore.Identity.EntityFrameworkCore` - Identity contexts
 - `LinqKit.Microsoft.EntityFrameworkCore` - OR filters
 - `ZhEaIsNsAaBn.Domain`, `ZhEaIsNsAaBn.LayerResponse`, `ZhEaIsNsAaBn.ViewModels`

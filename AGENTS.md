@@ -4,8 +4,9 @@ Operating manual for this repository. The style rules live in
 [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md); this file is how work gets done here.
 
 ## Layout
-- `src/Data/ViewModels`, `src/Data/EFCore`, `src/Data/EFCore.PhoneNumbers`,
-  `src/Data/EFCore.SqlServer`, `src/AspNetCore/ExceptionHandlers.EFCore` - the five
+- `src/Data/ViewModels`, `src/Data/EFCore`, `src/Data/EFCore.Identity`,
+  `src/Data/EFCore.PhoneNumbers`, `src/Data/EFCore.SqlServer`,
+  `src/AspNetCore/ExceptionHandlers.EFCore` - the six
   packages, one folder each
   (csproj, README.md, CHANGELOG.md, icon.png beside the code).
 - `tests/` mirrors `src/`. Integration tests run against a real SQL Server
@@ -18,7 +19,7 @@ Operating manual for this repository. The style rules live in
 ## Branches and releases
 - `Dev` is the default branch. Work lands on `Dev` through `feature/*` PRs;
   `UAT` and `Prod` are promotions of `Dev`, never direct commits.
-- All five packages version together: one train, same `VersionPrefix` in every
+- All six packages version together: one train, same `VersionPrefix` in every
   csproj. A content change bumps the version and adds a CHANGELOG entry in the
   same PR.
 - Dev/UAT publish prereleases to GitHub Packages; Prod publishes to nuget.org

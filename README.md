@@ -6,6 +6,7 @@ EF Core building blocks for .NET: base `DbContext`s, fluent registration, `DbCon
 |---|---|---|
 | `ZhEaIsNsAaBn.ViewModels` | Shared models: `PagedResult<T>`, `OrderDirection`, per-environment settings. Zero dependencies. | [ViewModels](https://hassanragai.dev/Documentations/EFCore/ViewModels/) |
 | `ZhEaIsNsAaBn.EFCore` | The provider-neutral core: base contexts, builder, extensions, auditing, soft delete, error ladder. | [EFCore](https://hassanragai.dev/Documentations/EFCore/EFCore/) |
+| `ZhEaIsNsAaBn.EFCore.Identity` | Opt-in ASP.NET Core Identity base `DbContext`s with the shared conventions. Core stays Identity-free. | [EFCore.Identity](https://hassanragai.dev/Documentations/EFCore/EFCore.Identity/) |
 | `ZhEaIsNsAaBn.EFCore.PhoneNumbers` | Opt-in `PhoneNumber` columns as E.164 text (libphonenumber), configurable default region. Core stays libphonenumber-free. | [EFCore.PhoneNumbers](https://hassanragai.dev/Documentations/EFCore/EFCore.PhoneNumbers/) |
 | `ZhEaIsNsAaBn.EFCore.SqlServer` | SQL Server provider: error classification, stored procedures, model defaults, per `DbContext`. | [EFCore.SqlServer](https://hassanragai.dev/Documentations/EFCore/EFCore.SqlServer/) |
 | `ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore` | Database exceptions as the `BaseResponse` envelope, classified by the failing context. | [ExceptionHandlers.EFCore](https://hassanragai.dev/Documentations/EFCore/ExceptionHandlers.EFCore/) |
@@ -15,6 +16,7 @@ EF Core building blocks for .NET: base `DbContext`s, fluent registration, `DbCon
 dotnet add package ZhEaIsNsAaBn.EFCore
 dotnet add package ZhEaIsNsAaBn.EFCore.SqlServer
 dotnet add package ZhEaIsNsAaBn.EFCore.PhoneNumbers   # optional: PhoneNumber columns
+dotnet add package ZhEaIsNsAaBn.EFCore.Identity       # optional: ASP.NET Core Identity base contexts
 ```
 
 ## Quick start

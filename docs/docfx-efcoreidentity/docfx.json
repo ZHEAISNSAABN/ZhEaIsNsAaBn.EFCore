@@ -1,0 +1,59 @@
+{
+  "build": {
+    "content": [
+      {
+        "files": [
+          "api/**.yml",
+          "api/index.md"
+        ]
+      },
+      {
+        "exclude": [
+          "README.md"
+        ],
+        "files": [
+          "*.md",
+          "toc.yml"
+        ]
+      }
+    ],
+    "dest": "_site",
+    "globalMetadata": {
+      "_appLogoPath": "images/ribbon-64.png",
+      "_appTitle": "ZhEaIsNsAaBn - EFCore.Identity",
+      "_enableSearch": true
+    },
+    "resource": [
+      {
+        "files": [
+          "images/*",
+          "llms.txt"
+        ]
+      }
+    ],
+    "sitemap": {
+      "baseUrl": "https://hassanragai.dev/Documentations/EFCore/EFCore.Identity"
+    },
+    "template": [
+      "default",
+      "templates/zheaisnsaabn"
+    ]
+  },
+  "metadata": [
+    {
+      "dest": "api/ZhEaIsNsAaBn.EFCore.Identity",
+      "disableGitFeatures": true,
+      "properties": {
+        "TargetFramework": "net10.0"
+      },
+      "src": [
+        {
+          "files": [
+            "Data/EFCore.Identity/ZhEaIsNsAaBn.EFCore.Identity.csproj"
+          ],
+          "src": "../../src"
+        }
+      ]
+    }
+  ]
+}

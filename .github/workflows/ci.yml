@@ -1,5 +1,5 @@
 # ZhEaIsNsAaBn.EFCore CI - the Essentials workflow shape, adapted for this repo's four
-# (five since EFCore.PhoneNumbers split out of core)
+# (six since EFCore.Identity split out of core)
 # packages. The whole solution builds and tests on every run; publishing (docs sites and
 # package pushes) skips packages whose inputs did not change (the "Changed packages" step).
 # Integration tests run against a real SQL Server (Testcontainers, pinned image) in their
@@ -68,6 +68,7 @@ jobs:
       docs_efcore_guides: ${{ steps.guides.outcome == 'success' }}
       docs_efcoresqlserver: ${{ steps.docs_efcoresqlserver.outcome == 'success' }}
       docs_efcorephonenumbers: ${{ steps.docs_efcorephonenumbers.outcome == 'success' }}
+      docs_efcoreidentity: ${{ steps.docs_efcoreidentity.outcome == 'success' }}
       docs_exceptionhandlersefcore: ${{ steps.docs_exceptionhandlersefcore.outcome == 'success' }}
       viewmodels_version: ${{ steps.version.outputs.viewmodels_version }}
       pack_viewmodels: ${{ steps.changes.outputs.pack_viewmodels }}
@@ -82,9 +83,13 @@ jobs:
       content_efcoresqlserver: ${{ steps.changes.outputs.content_efcoresqlserver }}
       docs_efcoresqlserver_changed: ${{ steps.changes.outputs.docs_efcoresqlserver }}
       efcorephonenumbers_version: ${{ steps.version.outputs.efcorephonenumbers_version }}
+      efcoreidentity_version: ${{ steps.version.outputs.efcoreidentity_version }}
       pack_efcorephonenumbers: ${{ steps.changes.outputs.pack_efcorephonenumbers }}
+      pack_efcoreidentity: ${{ steps.changes.outputs.pack_efcoreidentity }}
       content_efcorephonenumbers: ${{ steps.changes.outputs.content_efcorephonenumbers }}
+      content_efcoreidentity: ${{ steps.changes.outputs.content_efcoreidentity }}
       docs_efcorephonenumbers_changed: ${{ steps.changes.outputs.docs_efcorephonenumbers }}
+      docs_efcoreidentity_changed: ${{ steps.changes.outputs.docs_efcoreidentity }}
       exceptionhandlersefcore_version: ${{ steps.version.outputs.exceptionhandlersefcore_version }}
       pack_exceptionhandlersefcore: ${{ steps.changes.outputs.pack_exceptionhandlersefcore }}
       content_exceptionhandlersefcore: ${{ steps.changes.outputs.content_exceptionhandlersefcore }}
@@ -144,13 +149,16 @@ jobs:
           pack_efcoresqlserver=$(changed "src/Data/EFCore.SqlServer/")
           docs_efcoresqlserver=$(changed "src/Data/EFCore.SqlServer/" "docs/docfx-efcoresqlserver/")
           pack_efcorephonenumbers=$(changed "src/Data/EFCore.PhoneNumbers/")
+          pack_efcoreidentity=$(changed "src/Data/EFCore.Identity/")
           docs_efcorephonenumbers=$(changed "src/Data/EFCore.PhoneNumbers/" "docs/docfx-efcorephonenumbers/")
+          docs_efcoreidentity=$(changed "src/Data/EFCore.Identity/" "docs/docfx-efcoreidentity/")
           pack_exceptionhandlersefcore=$(changed "src/AspNetCore/ExceptionHandlers.EFCore/")
           docs_exceptionhandlersefcore=$(changed "src/AspNetCore/ExceptionHandlers.EFCore/" "docs/docfx-exceptionhandlers-efcore/")
           if [ "$shared" = "true" ]; then
             pack_viewmodels=true; pack_efcore=true; pack_efcoresqlserver=true; pack_exceptionhandlersefcore=true
             docs_viewmodels=true; docs_efcore=true; docs_efcoresqlserver=true; docs_exceptionhandlersefcore=true
             pack_efcorephonenumbers=true; docs_efcorephonenumbers=true
+            pack_efcoreidentity=true; docs_efcoreidentity=true
           fi
           # content_<pkg>: inputs that change the .nupkg itself (src tree or shared
           # build inputs). ci.yml is excluded on purpose: editing the workflow does
@@ -159,12 +167,14 @@ jobs:
           content_efcore=$pack_efcore
           content_efcoresqlserver=$pack_efcoresqlserver
           content_efcorephonenumbers=$pack_efcorephonenumbers
+          content_efcoreidentity=$pack_efcoreidentity
           content_exceptionhandlersefcore=$pack_exceptionhandlersefcore
           if [ "$shared" = "true" ] && [ "$shared_content" != "true" ]; then
             content_viewmodels=$(changed "src/Data/ViewModels/")
             content_efcore=$(changed "src/Data/EFCore/")
             content_efcoresqlserver=$(changed "src/Data/EFCore.SqlServer/")
             content_efcorephonenumbers=$(changed "src/Data/EFCore.PhoneNumbers/")
+            content_efcoreidentity=$(changed "src/Data/EFCore.Identity/")
             content_exceptionhandlersefcore=$(changed "src/AspNetCore/ExceptionHandlers.EFCore/")
           fi
           {
@@ -178,13 +188,16 @@ jobs:
             echo "content_efcoresqlserver=$content_efcoresqlserver"
             echo "docs_efcoresqlserver=$docs_efcoresqlserver"
             echo "pack_efcorephonenumbers=$pack_efcorephonenumbers"
+            echo "pack_efcoreidentity=$pack_efcoreidentity"
             echo "content_efcorephonenumbers=$content_efcorephonenumbers"
+            echo "content_efcoreidentity=$content_efcoreidentity"
             echo "docs_efcorephonenumbers=$docs_efcorephonenumbers"
+            echo "docs_efcoreidentity=$docs_efcoreidentity"
             echo "pack_exceptionhandlersefcore=$pack_exceptionhandlersefcore"
             echo "content_exceptionhandlersefcore=$content_exceptionhandlersefcore"
             echo "docs_exceptionhandlersefcore=$docs_exceptionhandlersefcore"
           } >> "$GITHUB_OUTPUT"
-          echo "Changed: ViewModels pack=$pack_viewmodels docs=$docs_viewmodels; EFCore pack=$pack_efcore docs=$docs_efcore; EFCore.SqlServer pack=$pack_efcoresqlserver docs=$docs_efcoresqlserver; EFCore.PhoneNumbers pack=$pack_efcorephonenumbers docs=$docs_efcorephonenumbers; ExceptionHandlers.EFCore pack=$pack_exceptionhandlersefcore docs=$docs_exceptionhandlersefcore (shared inputs: $shared, shared content inputs: $shared_content)"
+          echo "Changed: ViewModels pack=$pack_viewmodels docs=$docs_viewmodels; EFCore pack=$pack_efcore docs=$docs_efcore; EFCore.SqlServer pack=$pack_efcoresqlserver docs=$docs_efcoresqlserver; EFCore.PhoneNumbers pack=$pack_efcorephonenumbers docs=$docs_efcorephonenumbers; EFCore.Identity pack=$pack_efcoreidentity docs=$docs_efcoreidentity; ExceptionHandlers.EFCore pack=$pack_exceptionhandlersefcore docs=$docs_exceptionhandlersefcore (shared inputs: $shared, shared content inputs: $shared_content)"
 
       # Secret scanning on every change: local hooks can be skipped, CI cannot.
       # Pinned release, checksum verified.
@@ -233,12 +246,14 @@ jobs:
           EFCORE_VERSION=$(grep -oP '(?<=<VersionPrefix>)[^<]+' src/Data/EFCore/ZhEaIsNsAaBn.EFCore.csproj | head -1)
           EFCORESQLSERVER_VERSION=$(grep -oP '(?<=<VersionPrefix>)[^<]+' src/Data/EFCore.SqlServer/ZhEaIsNsAaBn.EFCore.SqlServer.csproj | head -1)
           EFCOREPHONENUMBERS_VERSION=$(grep -oP '(?<=<VersionPrefix>)[^<]+' src/Data/EFCore.PhoneNumbers/ZhEaIsNsAaBn.EFCore.PhoneNumbers.csproj | head -1)
+          EFCOREIDENTITY_VERSION=$(grep -oP '(?<=<VersionPrefix>)[^<]+' src/Data/EFCore.Identity/ZhEaIsNsAaBn.EFCore.Identity.csproj | head -1)
           EXCEPTIONHANDLERSEFCORE_VERSION=$(grep -oP '(?<=<VersionPrefix>)[^<]+' src/AspNetCore/ExceptionHandlers.EFCore/ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore.csproj | head -1)
           echo "version=$EFCORE_VERSION" >> "$GITHUB_OUTPUT"
           echo "viewmodels_version=$VIEWMODELS_VERSION" >> "$GITHUB_OUTPUT"
           echo "efcore_version=$EFCORE_VERSION" >> "$GITHUB_OUTPUT"
           echo "efcoresqlserver_version=$EFCORESQLSERVER_VERSION" >> "$GITHUB_OUTPUT"
           echo "efcorephonenumbers_version=$EFCOREPHONENUMBERS_VERSION" >> "$GITHUB_OUTPUT"
+          echo "efcoreidentity_version=$EFCOREIDENTITY_VERSION" >> "$GITHUB_OUTPUT"
           echo "exceptionhandlersefcore_version=$EXCEPTIONHANDLERSEFCORE_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Version suffix
@@ -310,7 +325,7 @@ jobs:
             -d:sonar.token="${SONAR_TOKEN}" \
             -d:sonar.cs.opencover.reportsPaths="artifacts/test-results/**/coverage.opencover.xml" \
             -d:sonar.cs.vstest.reportsPaths="artifacts/test-results/**/*.trx" \
-            -d:sonar.exclusions=**/bin/**,**/obj/**,tools/**,docs/docfx-viewmodels/templates/**,docs/docfx-efcore/templates/**,docs/docfx-efcoresqlserver/templates/**,docs/docfx-efcorephonenumbers/templates/**,docs/docfx-exceptionhandlers-efcore/templates/**,docs/**/_site/**,docs/**/api/** \\
+            -d:sonar.exclusions=**/bin/**,**/obj/**,tools/**,docs/docfx-viewmodels/templates/**,docs/docfx-efcore/templates/**,docs/docfx-efcoresqlserver/templates/**,docs/docfx-efcorephonenumbers/templates/**,docs/docfx-efcoreidentity/templates/**,docs/docfx-exceptionhandlers-efcore/templates/**,docs/**/_site/**,docs/**/api/** \\
             -d:sonar.qualitygate.wait=true \
             -d:sonar.qualitygate.timeout=300 \
             -d:sonar.issue.ignore.multicriteria=todo,cstodo \
@@ -483,6 +498,32 @@ jobs:
         with:
           name: docs-site-efcorephonenumbers
           path: docs/docfx-efcorephonenumbers/_site
+          retention-days: 1
+
+      # Documentation (EFCore.Identity): DocFX API reference from the XML docs + the
+      # package guide, built by the publisher's build-docs action (it injects the shared
+      # Sunset template). Runs when this package's docs inputs changed, so a broken
+      # docfx.json or a missing XML doc fails the build; an unchanged package keeps
+      # its published snapshot. Published by the publish-docs job below (Prod push,
+      # or manual dispatch on UAT/Prod; never Dev).
+      - name: Build documentation (EFCore.Identity)
+        id: docs_efcoreidentity
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changes.outputs.docs_efcoreidentity == 'true' }}
+        uses: ZHEAISNSAABN/ZhEaIsNsAaBn.BuildReports/.github/actions/build-docs@654a5872ee977c9665de209061b8d807163509ae # BuildReports v1.2.0 2026-12-14
+        with:
+          mode: docfx
+          out-dir: docs/docfx-efcoreidentity/_site
+          docfx-config: docs/docfx-efcoreidentity/docfx.json
+          template-target-dir: docs/docfx-efcoreidentity/templates/zheaisnsaabn
+
+      - name: Upload docs site (EFCore.Identity)
+        if: >-
+          ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+              && steps.docs_efcoreidentity.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site-efcoreidentity
+          path: docs/docfx-efcoreidentity/_site
           retention-days: 1
 
       # Documentation (ExceptionHandlers.EFCore): DocFX API reference from the XML docs + the package
@@ -678,6 +719,7 @@ jobs:
           dotnet pack src/Data/EFCore/ZhEaIsNsAaBn.EFCore.csproj -c Release --no-build -o artifacts/packages
           dotnet pack src/Data/EFCore.SqlServer/ZhEaIsNsAaBn.EFCore.SqlServer.csproj -c Release --no-build -o artifacts/packages
           dotnet pack src/Data/EFCore.PhoneNumbers/ZhEaIsNsAaBn.EFCore.PhoneNumbers.csproj -c Release --no-build -o artifacts/packages
+          dotnet pack src/Data/EFCore.Identity/ZhEaIsNsAaBn.EFCore.Identity.csproj -c Release --no-build -o artifacts/packages
           dotnet pack src/AspNetCore/ExceptionHandlers.EFCore/ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore.csproj -c Release --no-build -o artifacts/packages
 
       # SBOM for the release: SPDX inventory from this run's exact package output
@@ -782,7 +824,9 @@ jobs:
           EFCORESQLSERVER_VERSION: ${{ needs.build.outputs.efcoresqlserver_version }}
           CHANGED_EFCORESQLSERVER: ${{ needs.build.outputs.pack_efcoresqlserver }}
           EFCOREPHONENUMBERS_VERSION: ${{ needs.build.outputs.efcorephonenumbers_version }}
+          EFCOREIDENTITY_VERSION: ${{ needs.build.outputs.efcoreidentity_version }}
           CHANGED_EFCOREPHONENUMBERS: ${{ needs.build.outputs.pack_efcorephonenumbers }}
+          CHANGED_EFCOREIDENTITY: ${{ needs.build.outputs.pack_efcoreidentity }}
           EXCEPTIONHANDLERSEFCORE_VERSION: ${{ needs.build.outputs.exceptionhandlersefcore_version }}
           CHANGED_EXCEPTIONHANDLERSEFCORE: ${{ needs.build.outputs.pack_exceptionhandlersefcore }}
         run: |
@@ -799,6 +843,7 @@ jobs:
           push_pkg "ZhEaIsNsAaBn.EFCore" "$EFCORE_VERSION" "$CHANGED_EFCORE"
           push_pkg "ZhEaIsNsAaBn.EFCore.SqlServer" "$EFCORESQLSERVER_VERSION" "$CHANGED_EFCORESQLSERVER"
           push_pkg "ZhEaIsNsAaBn.EFCore.PhoneNumbers" "$EFCOREPHONENUMBERS_VERSION" "$CHANGED_EFCOREPHONENUMBERS"
+          push_pkg "ZhEaIsNsAaBn.EFCore.Identity" "$EFCOREIDENTITY_VERSION" "$CHANGED_EFCOREIDENTITY"
           push_pkg "ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore" "$EXCEPTIONHANDLERSEFCORE_VERSION" "$CHANGED_EXCEPTIONHANDLERSEFCORE"
 
   # Prod publishes to nuget.org via trusted publishing (OIDC - no stored API key;
@@ -849,7 +894,9 @@ jobs:
           EFCORESQLSERVER_VERSION: ${{ needs.build.outputs.efcoresqlserver_version }}
           CONTENT_EFCORESQLSERVER: ${{ needs.build.outputs.content_efcoresqlserver }}
           EFCOREPHONENUMBERS_VERSION: ${{ needs.build.outputs.efcorephonenumbers_version }}
+          EFCOREIDENTITY_VERSION: ${{ needs.build.outputs.efcoreidentity_version }}
           CONTENT_EFCOREPHONENUMBERS: ${{ needs.build.outputs.content_efcorephonenumbers }}
+          CONTENT_EFCOREIDENTITY: ${{ needs.build.outputs.content_efcoreidentity }}
           EXCEPTIONHANDLERSEFCORE_VERSION: ${{ needs.build.outputs.exceptionhandlersefcore_version }}
           CONTENT_EXCEPTIONHANDLERSEFCORE: ${{ needs.build.outputs.content_exceptionhandlersefcore }}
         run: |
@@ -881,6 +928,7 @@ jobs:
           decide "ZhEaIsNsAaBn.EFCore" "$EFCORE_VERSION" "$CONTENT_EFCORE" efcore
           decide "ZhEaIsNsAaBn.EFCore.SqlServer" "$EFCORESQLSERVER_VERSION" "$CONTENT_EFCORESQLSERVER" efcoresqlserver
           decide "ZhEaIsNsAaBn.EFCore.PhoneNumbers" "$EFCOREPHONENUMBERS_VERSION" "$CONTENT_EFCOREPHONENUMBERS" efcorephonenumbers
+          decide "ZhEaIsNsAaBn.EFCore.Identity" "$EFCOREIDENTITY_VERSION" "$CONTENT_EFCOREIDENTITY" efcoreidentity
           decide "ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore" "$EXCEPTIONHANDLERSEFCORE_VERSION" "$CONTENT_EXCEPTIONHANDLERSEFCORE" exceptionhandlersefcore
 
       - name: NuGet login (OIDC -> temp API key)
@@ -902,7 +950,9 @@ jobs:
           EFCORESQLSERVER_VERSION: ${{ needs.build.outputs.efcoresqlserver_version }}
           PUBLISH_EFCORESQLSERVER: ${{ steps.decide.outputs.publish_efcoresqlserver }}
           EFCOREPHONENUMBERS_VERSION: ${{ needs.build.outputs.efcorephonenumbers_version }}
+          EFCOREIDENTITY_VERSION: ${{ needs.build.outputs.efcoreidentity_version }}
           PUBLISH_EFCOREPHONENUMBERS: ${{ steps.decide.outputs.publish_efcorephonenumbers }}
+          PUBLISH_EFCOREIDENTITY: ${{ steps.decide.outputs.publish_efcoreidentity }}
           EXCEPTIONHANDLERSEFCORE_VERSION: ${{ needs.build.outputs.exceptionhandlersefcore_version }}
           PUBLISH_EXCEPTIONHANDLERSEFCORE: ${{ steps.decide.outputs.publish_exceptionhandlersefcore }}
         run: |
@@ -917,6 +967,7 @@ jobs:
           push_pkg "ZhEaIsNsAaBn.EFCore" "$EFCORE_VERSION" "$PUBLISH_EFCORE"
           push_pkg "ZhEaIsNsAaBn.EFCore.SqlServer" "$EFCORESQLSERVER_VERSION" "$PUBLISH_EFCORESQLSERVER"
           push_pkg "ZhEaIsNsAaBn.EFCore.PhoneNumbers" "$EFCOREPHONENUMBERS_VERSION" "$PUBLISH_EFCOREPHONENUMBERS"
+          push_pkg "ZhEaIsNsAaBn.EFCore.Identity" "$EFCOREIDENTITY_VERSION" "$PUBLISH_EFCOREIDENTITY"
           push_pkg "ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore" "$EXCEPTIONHANDLERSEFCORE_VERSION" "$PUBLISH_EXCEPTIONHANDLERSEFCORE"
 
       # Mirror the published packages onto the GitHub release for this version
@@ -932,6 +983,7 @@ jobs:
           EFCORESQLSERVER_VERSION: ${{ needs.build.outputs.efcoresqlserver_version }}
           EXCEPTIONHANDLERSEFCORE_VERSION: ${{ needs.build.outputs.exceptionhandlersefcore_version }}
           EFCOREPHONENUMBERS_VERSION: ${{ needs.build.outputs.efcorephonenumbers_version }}
+          EFCOREIDENTITY_VERSION: ${{ needs.build.outputs.efcoreidentity_version }}
         run: |
           tag="v$EFCORE_VERSION"
           api="https://api.github.com/repos/$REPO"
@@ -961,6 +1013,7 @@ jobs:
           upload_asset "artifacts/packages/ZhEaIsNsAaBn.EFCore.$EFCORE_VERSION.nupkg" "ZhEaIsNsAaBn.EFCore.$EFCORE_VERSION.nupkg"
           upload_asset "artifacts/packages/ZhEaIsNsAaBn.EFCore.SqlServer.$EFCORESQLSERVER_VERSION.nupkg" "ZhEaIsNsAaBn.EFCore.SqlServer.$EFCORESQLSERVER_VERSION.nupkg"
           upload_asset "artifacts/packages/ZhEaIsNsAaBn.EFCore.PhoneNumbers.$EFCOREPHONENUMBERS_VERSION.nupkg" "ZhEaIsNsAaBn.EFCore.PhoneNumbers.$EFCOREPHONENUMBERS_VERSION.nupkg"
+          upload_asset "artifacts/packages/ZhEaIsNsAaBn.EFCore.Identity.$EFCOREIDENTITY_VERSION.nupkg" "ZhEaIsNsAaBn.EFCore.Identity.$EFCOREIDENTITY_VERSION.nupkg"
           upload_asset "artifacts/packages/ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore.$EXCEPTIONHANDLERSEFCORE_VERSION.nupkg" "ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore.$EXCEPTIONHANDLERSEFCORE_VERSION.nupkg"
           upload_asset "artifacts/sbom/manifest.spdx.json" "ZhEaIsNsAaBn.EFCore.$EFCORE_VERSION.spdx.json"
 
@@ -1099,6 +1152,35 @@ jobs:
       package: EFCore.PhoneNumbers
       description: 'Opt-in PhoneNumber columns for EF Core - E.164 text via libphonenumber, configurable default region. Package: ZhEaIsNsAaBn.EFCore.PhoneNumbers.'
       version: ${{ needs.build.outputs.efcorephonenumbers_version }}
+      status: ${{ needs.build.outputs.status }}
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      kv-namespace-id: ${{ vars.CLOUDFLARE_KV_DOCS_ID }}
+      runs-on-json: '["self-hosted","home"]'
+    secrets:
+      cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+
+  publish-docs-efcoreidentity:
+    name: Publish docs (EFCore.Identity)
+    needs: build
+    # Skipped when the package's docs inputs did not change: the published
+    # snapshot already matches this code (a manual run republishes everything).
+    if: ${{ !cancelled() && ((github.event_name == 'push' && github.ref_name == 'Prod') || (github.event_name == 'workflow_dispatch' && (github.ref_name == 'UAT' || github.ref_name == 'Prod'))) && needs.build.outputs.docs_efcoreidentity_changed == 'true' }}
+    permissions:
+      actions: read   # download this run's artifacts
+    uses: ZHEAISNSAABN/ZhEaIsNsAaBn.BuildReports/.github/workflows/publish-docs.yml@654a5872ee977c9665de209061b8d807163509ae # BuildReports v1.2.0 2026-12-14
+    with:
+      artifact-name: docs-site-efcoreidentity
+      site-present: ${{ needs.build.outputs.docs_efcoreidentity == 'true' }}
+      pages-project: zheaisnsaabn-docs-efcore-efcoreidentity
+      registry: docs-pkg
+      slug: efcoreidentity
+      repo: efcore
+      repo-name: ZhEaIsNsAaBn.EFCore
+      name: ZhEaIsNsAaBn.EFCore.Identity
+      package: EFCore.Identity
+      description: 'Opt-in PhoneNumber columns for EF Core - E.164 text via libphonenumber, configurable default region. Package: ZhEaIsNsAaBn.EFCore.Identity.'
+      version: ${{ needs.build.outputs.efcoreidentity_version }}
       status: ${{ needs.build.outputs.status }}
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       kv-namespace-id: ${{ vars.CLOUDFLARE_KV_DOCS_ID }}
