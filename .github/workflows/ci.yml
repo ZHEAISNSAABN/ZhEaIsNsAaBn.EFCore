@@ -528,7 +528,7 @@ jobs:
           COVERAGE_FILE="$(find artifacts/test-results -name coverage.cobertura.xml -print -quit 2>/dev/null || true)"
           COVERAGE_PERCENT=""
           if [ -n "$COVERAGE_FILE" ]; then
-            RATE="$(grep -o 'line-rate="[0-9.]*"' "$COVERAGE_FILE" | head -1 | cut -d'"' -f2)"
+            RATE="$(grep -m1 -o 'line-rate="[0-9.]*"' "$COVERAGE_FILE" | cut -d'"' -f2)"
             if [ -n "$RATE" ]; then
               COVERAGE_PERCENT="$(awk -v r="$RATE" 'BEGIN { printf "%.1f", r * 100 }')"
             fi
