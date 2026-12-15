@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CustomException" xml:space="preserve">
+    <value>حدث خطأ مخصص</value>
+  </data>
+  <data name="DataBaseAuthenticationFailed" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور لقاعدة البيانات غير صحيحة</value>
+  </data>
+  <data name="DatabaseNotAccessible" xml:space="preserve">
+    <value>لا يمكن الوصول إلى قاعدة البيانات</value>
+  </data>
+  <data name="DeadlockVictim" xml:space="preserve">
+    <value>تم الوصول إلى الموارد بترتيب متعارض في معاملات منفصلة، مما يسبب انتهاء المأزق</value>
+  </data>
+  <data name="ForeignKey" xml:space="preserve">
+    <value>القيمة تنتهك قيد المفتاح الخارجي</value>
+  </data>
+  <data name="InvalidData" xml:space="preserve">
+    <value>البيانات غير صالحة (تجاوز السلسلة أو الرقم، أو تحويل نوع البيانات، أو قيد المفتاح الخارجي)</value>
+  </data>
+  <data name="InvalidType" xml:space="preserve">
+    <value>الرقم غير صالح لتعريف العمود</value>
+  </data>
+  <data name="LowMemoryCondition" xml:space="preserve">
+    <value>تم رفض العملية المطلوبة لأن الحد الأدنى لذاكرة الاستعلام غير متوفر</value>
+  </data>
+  <data name="MaximumSizeOfRow" xml:space="preserve">
+    <value>حجم الصف أكبر من الحد الأقصى المسموح به</value>
+  </data>
+  <data name="NoDataFound" xml:space="preserve">
+    <value>لم يتم العثور على بيانات في الاستعلام الفرعي</value>
+  </data>
+  <data name="Null" xml:space="preserve">
+    <value>لا يسمح بقيمة فارغة في عمود غير فارغ</value>
+  </data>
+  <data name="OutOfLocks" xml:space="preserve">
+    <value>لا يمكن لمحرك قاعدة بيانات SQL Server الحصول على مورد LOCK في الوقت الحالي. أعد المحاولة عندما يكون هناك عدد أقل من المستخدمين النشطين</value>
+  </data>
+  <data name="OutOfMemory" xml:space="preserve">
+    <value>لا يوجد ذاكرة كافية في النظام لتشغيل هذا الاستعلام. أعد تشغيل الاستعلام مرة أخرى</value>
+  </data>
+  <data name="OutofRange" xml:space="preserve">
+    <value>لا يمكن إنشاء صف أكبر من الحد الأقصى المسموح به</value>
+  </data>
+  <data name="RequestTimeout" xml:space="preserve">
+    <value>انتهى وقت الانتظار للخادم. أعد المحاولة</value>
+  </data>
+  <data name="StringTooLong" xml:space="preserve">
+    <value>عدد الحروف المعطى اكثر من المطلوب</value>
+  </data>
+  <data name="TooManyRows" xml:space="preserve">
+    <value>تم العثور على عدد كبير من الصفوف في الاستعلام الفرعي</value>
+  </data>
+  <data name="UniqueConstraint" xml:space="preserve">
+    <value>قيمة مكررة تنتهك القيد الفريد (أو المفتاح الأساسي)</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>حدث خطأ غير معروف في قاعدة البيانات</value>
+  </data>
+</root>

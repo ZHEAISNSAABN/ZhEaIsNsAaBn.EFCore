@@ -1,0 +1,13 @@
+# ZhEaIsNsAaBn.EFCore.PhoneNumbers
+
+> Opt-in PhoneNumber support for EF Core: libphonenumber PhoneNumber properties stored as E.164 text, with a configurable default region for national-format numbers. No dependency on ZhEaIsNsAaBn.EFCore. Targets net8.0 and net10.0.
+
+## Docs
+
+- [Overview](https://hassanragai.dev/Documentations/EFCore/EFCore.PhoneNumbers/): install, quick start, default region.
+- [Getting started](https://hassanragai.dev/Documentations/EFCore/EFCore.PhoneNumbers/getting-started.html): the guided path.
+
+## API
+
+- [API reference](https://hassanragai.dev/Documentations/EFCore/EFCore.PhoneNumbers/api/ZhEaIsNsAaBn.EFCore.PhoneNumbers/): generated from XML docs.
+- [NuGet](https://www.nuget.org/packages/ZhEaIsNsAaBn.EFCore.PhoneNumbers): package page, versions and release notes.

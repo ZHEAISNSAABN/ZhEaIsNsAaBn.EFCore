@@ -1,0 +1,13 @@
+# ZhEaIsNsAaBn.EFCore
+
+> Provider-neutral EF Core building blocks: base DbContexts, fluent registration, DbContext extensions returning LayerResponse, auditing and soft delete, value converters and the classified error ladder. Targets net8.0 (EF Core 9) and net10.0 (EF Core 10).
+
+## Docs
+
+- [Overview](https://hassanragai.dev/Documentations/EFCore/EFCore/): install, quick start, features.
+- [Getting started](https://hassanragai.dev/Documentations/EFCore/EFCore/getting-started.html): the guided path.
+
+## API
+
+- [API reference](https://hassanragai.dev/Documentations/EFCore/EFCore/api/ZhEaIsNsAaBn.EFCore/): generated from XML docs.
+- [NuGet](https://www.nuget.org/packages/ZhEaIsNsAaBn.EFCore): package page, versions and release notes.

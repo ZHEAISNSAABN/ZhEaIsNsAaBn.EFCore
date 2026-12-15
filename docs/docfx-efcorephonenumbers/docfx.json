@@ -1,0 +1,59 @@
+{
+  "build": {
+    "content": [
+      {
+        "files": [
+          "api/**.yml",
+          "api/index.md"
+        ]
+      },
+      {
+        "exclude": [
+          "README.md"
+        ],
+        "files": [
+          "*.md",
+          "toc.yml"
+        ]
+      }
+    ],
+    "dest": "_site",
+    "globalMetadata": {
+      "_appLogoPath": "images/ribbon-64.png",
+      "_appTitle": "ZhEaIsNsAaBn - EFCore.PhoneNumbers",
+      "_enableSearch": true
+    },
+    "resource": [
+      {
+        "files": [
+          "images/*",
+          "llms.txt"
+        ]
+      }
+    ],
+    "sitemap": {
+      "baseUrl": "https://hassanragai.dev/Documentations/EFCore/EFCore.PhoneNumbers"
+    },
+    "template": [
+      "default",
+      "templates/zheaisnsaabn"
+    ]
+  },
+  "metadata": [
+    {
+      "dest": "api/ZhEaIsNsAaBn.EFCore.PhoneNumbers",
+      "disableGitFeatures": true,
+      "properties": {
+        "TargetFramework": "net10.0"
+      },
+      "src": [
+        {
+          "files": [
+            "Data/EFCore.PhoneNumbers/ZhEaIsNsAaBn.EFCore.PhoneNumbers.csproj"
+          ],
+          "src": "../../src"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFrameworks, metadata and packaging come from Directory.Build.props -->
+  <PropertyGroup>
+    <PackageId>ZhEaIsNsAaBn.EFCore</PackageId>
+    <AssemblyName>ZhEaIsNsAaBn.EFCore</AssemblyName>
+    <RootNamespace>ZhEaIsNsAaBn.EFCore</RootNamespace>
+    <VersionPrefix>0.9.0</VersionPrefix>
+    <Title>EFCore - EF Core building blocks with LayerResponse results</Title>
+    <Description>Provider-neutral EF Core building blocks: base DbContexts, fluent registration, DbContext extensions returning LayerResponse (save, transactions, tracked reads, stored procedures), auditing and soft delete, value converters and the classified error ladder, with per-DbContext provider contracts. net8.0 (EF Core 9) and net10.0 (EF Core 10).</Description>
+    <PackageTags>dotnet;csharp;efcore;entity-framework-core;auditing;soft-delete;result-pattern;layerresponse;zheaisnsaabn</PackageTags>
+    <PackageProjectUrl>https://hassanragai.dev/Documentations/EFCore/EFCore/</PackageProjectUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>First release: base DbContexts, fluent registration, LayerResponse save/transaction/read/stored-procedure extensions, auditing and soft delete, classified database errors with English/Arabic texts, net8.0 and net10.0.</PackageReleaseNotes>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ZhEaIsNsAaBn.Domain" />
+    <PackageReference Include="ZhEaIsNsAaBn.LayerResponse" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="LinqKit.Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ViewModels\ZhEaIsNsAaBn.ViewModels.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>
