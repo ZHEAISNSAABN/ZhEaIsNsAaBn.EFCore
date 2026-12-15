@@ -162,5 +162,4 @@ Each context picks its provider: `.WithSqlServer()` after its `WithDbContext<T>(
 
 ## Dependencies
 - `Microsoft.EntityFrameworkCore.Relational` - data access (no database driver)
-- `LinqKit.Microsoft.EntityFrameworkCore` - OR filters
 - `ZhEaIsNsAaBn.Domain`, `ZhEaIsNsAaBn.LayerResponse`, `ZhEaIsNsAaBn.ViewModels`

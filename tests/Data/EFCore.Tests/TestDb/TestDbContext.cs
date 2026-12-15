@@ -9,6 +9,8 @@ public sealed class Widget : IBaseEntity
 
     public string Name { get; set; } = "";
 
+    public string Code { get; set; } = "";
+
     public DateTime CreatedDate { get; set; }
 
     public DateTime? UpdatedDate { get; set; }
