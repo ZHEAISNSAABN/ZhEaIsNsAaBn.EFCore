@@ -63,7 +63,7 @@
     <!-- Same analyzer pins as ZhEaIsNsAaBn.Essentials. Analyzer-only:
          PrivateAssets=all at the reference site, so nothing flows into package dependencies. -->
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.344" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.350" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
   </ItemGroup>
 </Project>
