@@ -1,0 +1,13 @@
+# ZhEaIsNsAaBn.ViewModels
+
+> Shared models for .NET apps: PagedResult<T>, OrderDirection and per-environment settings. Zero dependencies. Targets net8.0 and net10.0.
+
+## Docs
+
+- [Overview](https://hassanragai.dev/Documentations/EFCore/ViewModels/): install, quick start, features.
+- [Getting started](https://hassanragai.dev/Documentations/EFCore/ViewModels/getting-started.html): the guided path.
+
+## API
+
+- [API reference](https://hassanragai.dev/Documentations/EFCore/ViewModels/api/ZhEaIsNsAaBn.ViewModels/): generated from XML docs.
+- [NuGet](https://www.nuget.org/packages/ZhEaIsNsAaBn.ViewModels): package page, versions and release notes.
