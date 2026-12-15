@@ -11,7 +11,7 @@
     <PackageTags>dotnet;csharp;efcore;entity-framework-core;auditing;soft-delete;result-pattern;layerresponse;zheaisnsaabn</PackageTags>
     <PackageProjectUrl>https://hassanragai.dev/Documentations/EFCore/EFCore/</PackageProjectUrl>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>First release: base DbContexts, fluent registration, LayerResponse save/transaction/read/stored-procedure extensions, auditing and soft delete, phone-number converters, classified database errors with English/Arabic texts, net8.0 and net10.0.</PackageReleaseNotes>
+    <PackageReleaseNotes>First release: base DbContexts, fluent registration, LayerResponse save/transaction/read/stored-procedure extensions, auditing and soft delete, classified database errors with English/Arabic texts, net8.0 and net10.0.</PackageReleaseNotes>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 
@@ -21,7 +21,6 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="LinqKit.Microsoft.EntityFrameworkCore" />
-    <PackageReference Include="libphonenumber-csharp" />
   </ItemGroup>
 
   <ItemGroup>

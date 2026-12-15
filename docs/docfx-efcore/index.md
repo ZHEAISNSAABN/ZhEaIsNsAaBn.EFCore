@@ -5,6 +5,7 @@ EF Core building blocks: base `DbContext`s, fluent registration, **`DbContext` e
 ```
 dotnet add package ZhEaIsNsAaBn.EFCore
 dotnet add package ZhEaIsNsAaBn.EFCore.SqlServer   # SQL Server: error classification, stored procedures, defaults
+dotnet add package ZhEaIsNsAaBn.EFCore.PhoneNumbers   # optional: PhoneNumber columns (libphonenumber)
 ```
 
 ## Quick start
@@ -125,7 +126,8 @@ Each context picks its provider: `.WithSqlServer()` after its `WithDbContext<T>(
 | `IModelDefaultsProvider` | `CreatedDate` and Guid-key default SQL | no database default (the app sets `CreatedDate`) |
 
 ## Features
-- **`BaseDbContext<T>`, `BaseIdentityDbContext<...>`** - required `CreatedDate`, decimals precision 18 / scale 2, restrict-delete FKs, `PhoneNumber` converters (audit fields: `WithAuditing`); database defaults (`getdate()`, `NEWSEQUENTIALID()` on SQL Server) from the provider; `OnModelCreating` is sealed, override `CustomConfiguration`.
+- **`BaseDbContext<T>`, `BaseIdentityDbContext<...>`** - required `CreatedDate`, decimals precision 18 / scale 2, restrict-delete FKs (audit fields: `WithAuditing`); database defaults (`getdate()`, `NEWSEQUENTIALID()` on SQL Server) from the provider; `OnModelCreating` is sealed, override `CustomConfiguration`.
+- **`PhoneNumber` columns are opt-in** - this package has no libphonenumber dependency. Add **ZhEaIsNsAaBn.EFCore.PhoneNumbers** and one line, `modelBuilder.ConfigurePhoneNumberProperties()` in `CustomConfiguration` (optional default region for national-format numbers). Without it, a model with `PhoneNumber` properties fails to build - loud, never a silent wrong mapping.
 - **Saving** (`DbContextSaveExtensions`) - `SaveChangesSafe[Async]` -> `LayerResponse<int>`.
 - **Transactions** (`DbContextTransactionExtensions`) - `ExecuteInTransactionAsync`, `Begin` / `Commit` / `RollbackTransactionSafe[Async]`.
 - **Reads** (`DbContextReadExtensions`) - `GetTracking[Async]( id )` -> `LayerResponse<TEntity?>` (success with `null` when no row has the key); `GetPaged[Async]( page, pageSize )` on any `IQueryable<T>`, a plain LINQ operator (database errors throw).
@@ -141,5 +143,4 @@ Each context picks its provider: `.WithSqlServer()` after its `WithDbContext<T>(
 - `Microsoft.EntityFrameworkCore.Relational` - data access (no database driver)
 - `Microsoft.AspNetCore.Identity.EntityFrameworkCore` - Identity contexts
 - `LinqKit.Microsoft.EntityFrameworkCore` - OR filters
-- `libphonenumber-csharp` - phone-number converters
 - `ZhEaIsNsAaBn.Domain`, `ZhEaIsNsAaBn.LayerResponse`, `ZhEaIsNsAaBn.ViewModels`

@@ -4,8 +4,10 @@ namespace ZhEaIsNsAaBn.EFCore;
 
 /// <summary>
 /// Base <see cref="DbContext"/> with the shared model conventions: required <c>CreatedDate</c>, decimals with precision 18 and
-/// scale 2, restrict-delete foreign keys, <c>PhoneNumber</c> converters, and every <see cref="IEntityTypeConfiguration{TEntity}"/> in
-/// the configuration assembly. Database defaults (<c>CreatedDate</c>, sequential Guid keys) come from the provider package, e.g.
+/// scale 2, restrict-delete foreign keys, and every <see cref="IEntityTypeConfiguration{TEntity}"/> in the configuration
+/// assembly. <c>PhoneNumber</c> columns are opt-in through the ZhEaIsNsAaBn.EFCore.PhoneNumbers package
+/// (<c>modelBuilder.ConfigurePhoneNumberProperties()</c> in <see cref="CustomConfiguration"/>); this package carries no
+/// libphonenumber dependency. Database defaults (<c>CreatedDate</c>, sequential Guid keys) come from the provider package, e.g.
 /// <c>UseEFCoreSqlServer()</c> (<c>getdate()</c>, <c>NEWSEQUENTIALID()</c>). Audit fields (<c>UpdatedDate</c> included) are stamped
 /// only by <see cref="AuditInterceptor{TId}"/> (<c>WithAuditing&lt;TId&gt;()</c>).
 /// </summary>
