@@ -1,0 +1,59 @@
+{
+  "build": {
+    "content": [
+      {
+        "files": [
+          "api/**.yml",
+          "api/index.md"
+        ]
+      },
+      {
+        "exclude": [
+          "README.md"
+        ],
+        "files": [
+          "*.md",
+          "toc.yml"
+        ]
+      }
+    ],
+    "dest": "_site",
+    "globalMetadata": {
+      "_appLogoPath": "images/ribbon-64.png",
+      "_appTitle": "ZhEaIsNsAaBn - EFCore.SqlServer",
+      "_enableSearch": true
+    },
+    "resource": [
+      {
+        "files": [
+          "images/*",
+          "llms.txt"
+        ]
+      }
+    ],
+    "sitemap": {
+      "baseUrl": "https://hassanragai.dev/Documentations/EFCore/EFCore.SqlServer"
+    },
+    "template": [
+      "default",
+      "templates/zheaisnsaabn"
+    ]
+  },
+  "metadata": [
+    {
+      "dest": "api/ZhEaIsNsAaBn.EFCore.SqlServer",
+      "disableGitFeatures": true,
+      "properties": {
+        "TargetFramework": "net10.0"
+      },
+      "src": [
+        {
+          "files": [
+            "Data/EFCore.SqlServer/ZhEaIsNsAaBn.EFCore.SqlServer.csproj"
+          ],
+          "src": "../../src"
+        }
+      ]
+    }
+  ]
+}

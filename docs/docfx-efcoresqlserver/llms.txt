@@ -1,0 +1,13 @@
+# ZhEaIsNsAaBn.EFCore.SqlServer
+
+> SQL Server provider for ZhEaIsNsAaBn.EFCore: SQL error classification, parameterised stored procedures and model defaults, per DbContext. Targets net8.0 and net10.0.
+
+## Docs
+
+- [Overview](https://hassanragai.dev/Documentations/EFCore/EFCore.SqlServer/): install, quick start, features.
+- [Getting started](https://hassanragai.dev/Documentations/EFCore/EFCore.SqlServer/getting-started.html): the guided path.
+
+## API
+
+- [API reference](https://hassanragai.dev/Documentations/EFCore/EFCore.SqlServer/api/ZhEaIsNsAaBn.EFCore.SqlServer/): generated from XML docs.
+- [NuGet](https://www.nuget.org/packages/ZhEaIsNsAaBn.EFCore.SqlServer): package page, versions and release notes.

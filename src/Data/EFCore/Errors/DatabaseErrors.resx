@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ConcurrencyException" xml:space="preserve">
+    <value>The changes couldn't be saved due to modifications by another user; please refresh and retry</value>
+  </data>
+  <data name="ConstraintViolation" xml:space="preserve">
+    <value>Cannot perform this operation due to a constraint violation.</value>
+  </data>
+  <data name="CouldNotTruncate" xml:space="preserve">
+    <value>The table couldn't be truncated.</value>
+  </data>
+  <data name="DataTooLong" xml:space="preserve">
+    <value>The provided value is too long for the field.</value>
+  </data>
+  <data name="Deadlock" xml:space="preserve">
+    <value>A deadlock occurred. Please try again.</value>
+  </data>
+  <data name="InvalidDataType" xml:space="preserve">
+    <value>Invalid data type for the field.</value>
+  </data>
+  <data name="NoActiveTransaction" xml:space="preserve">
+    <value>There is no open transaction.</value>
+  </data>
+  <data name="NumericOverflow" xml:space="preserve">
+    <value>The numeric value is out of range.</value>
+  </data>
+  <data name="RequiredFieldMissing" xml:space="preserve">
+    <value>A required field is missing.</value>
+  </data>
+  <data name="Timeout" xml:space="preserve">
+    <value>The operation timed out. Please try again.</value>
+  </data>
+  <data name="TransactionAlreadyStarted" xml:space="preserve">
+    <value>A transaction is already open.</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred.</value>
+  </data>
+  <data name="UniqueConstraintViolation" xml:space="preserve">
+    <value>A record with this value already exists.</value>
+  </data>
+  <data name="UpdateException" xml:space="preserve">
+    <value>The changes couldn't be saved to the database.</value>
+  </data>
+  <data name="ValidationException" xml:space="preserve">
+    <value>The changes couldn't be saved because some data didn't meet the required rules.</value>
+  </data>
+</root>
