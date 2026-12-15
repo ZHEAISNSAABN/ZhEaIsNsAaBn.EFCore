@@ -525,8 +525,7 @@
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
           "ZhEaIsNsAaBn.Domain": "[0.9.0, )",
           "ZhEaIsNsAaBn.LayerResponse": "[0.9.2, )",
-          "ZhEaIsNsAaBn.ViewModels": "[0.9.0-dev-0001, )",
-          "libphonenumber-csharp": "[9.0.45, )"
+          "ZhEaIsNsAaBn.ViewModels": "[0.9.0-dev-0001, )"
         }
       },
       "zheaisnsaabn.efcore.sqlserver": {
@@ -538,12 +537,6 @@
       },
       "zheaisnsaabn.viewmodels": {
         "type": "Project"
-      },
-      "libphonenumber-csharp": {
-        "type": "CentralTransitive",
-        "requested": "[9.0.45, )",
-        "resolved": "9.0.45",
-        "contentHash": "yN1v+qXJ414oJYnMgJZ3xrzPzj6FQ0Vbi8FxMZOrHhO8NJzH6nCc23miBkHN4QrX+ND6yADGkpLDWrLSmGZySg=="
       },
       "LinqKit.Microsoft.EntityFrameworkCore": {
         "type": "CentralTransitive",
@@ -1135,8 +1128,7 @@
           "Microsoft.EntityFrameworkCore.Relational": "[9.0.9, )",
           "ZhEaIsNsAaBn.Domain": "[0.9.0, )",
           "ZhEaIsNsAaBn.LayerResponse": "[0.9.2, )",
-          "ZhEaIsNsAaBn.ViewModels": "[0.9.0-dev-0001, )",
-          "libphonenumber-csharp": "[9.0.45, )"
+          "ZhEaIsNsAaBn.ViewModels": "[0.9.0-dev-0001, )"
         }
       },
       "zheaisnsaabn.efcore.sqlserver": {
@@ -1148,12 +1140,6 @@
       },
       "zheaisnsaabn.viewmodels": {
         "type": "Project"
-      },
-      "libphonenumber-csharp": {
-        "type": "CentralTransitive",
-        "requested": "[9.0.45, )",
-        "resolved": "9.0.45",
-        "contentHash": "yN1v+qXJ414oJYnMgJZ3xrzPzj6FQ0Vbi8FxMZOrHhO8NJzH6nCc23miBkHN4QrX+ND6yADGkpLDWrLSmGZySg=="
       },
       "LinqKit.Microsoft.EntityFrameworkCore": {
         "type": "CentralTransitive",

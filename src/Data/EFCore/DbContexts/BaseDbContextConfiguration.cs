@@ -1,6 +1,5 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Metadata;
-using PhoneNumbers;
 
 namespace ZhEaIsNsAaBn.EFCore;
 
@@ -24,7 +23,6 @@ internal static class BaseDbContextConfiguration
         modelBuilder.ApplyConfigurationsFromAssembly( configurationAssembly );
 
         ConfigureOwnershipDeleteBehaviors( modelBuilder );
-        ConfigurePhoneNumberProperties( modelBuilder );
         ConfigureStatus( modelBuilder );
         ConfigureGuidId( modelBuilder, defaults?.GuidKeyDefaultSql );
     }
@@ -50,19 +48,6 @@ internal static class BaseDbContextConfiguration
             property.SetIsUnicode( true );
             property.SetValueConverter( new ULongStringConverter() );
         }
-    }
-
-    private static void ConfigurePhoneNumberProperties( ModelBuilder modelBuilder )
-    {
-        foreach ( var property in modelBuilder.Model.GetEntityTypes()
-                                              .SelectMany( t => t.GetProperties() )
-                                              .Where( p => p.ClrType == typeof( PhoneNumber ) ) )
-        {
-            property.SetValueConverter( property.IsNullable ? typeof( NullablePhoneNumberConverter ) : typeof( PhoneNumberConverter ) );
-        }
-
-
-        modelBuilder.Ignore<PhoneNumber>();
     }
 
     private static void ConfigureBaseEntityDefaults( ModelBuilder modelBuilder, string? createdDateDefaultSql )

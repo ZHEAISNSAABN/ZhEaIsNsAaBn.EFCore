@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using PhoneNumbers;
 using ZhEaIsNsAaBn.EFCore;
 
 namespace ZhEaIsNsAaBn.EFCore.SqlServer.Tests.TestDb;
@@ -53,7 +52,6 @@ public sealed class LegacyGadgetDbContext( DbContextOptions<LegacyGadgetDbContex
         }
 
 
-        modelBuilder.Ignore<PhoneNumber>();
 
         foreach ( var property in modelBuilder.Model.GetEntityTypes()
                                               .Select( e => e.FindPrimaryKey() )
