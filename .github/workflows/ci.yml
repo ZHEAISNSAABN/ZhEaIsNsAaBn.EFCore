@@ -1,0 +1,779 @@
+# ZhEaIsNsAaBn.EFCore CI - the Essentials workflow shape, adapted for this repo's four
+# packages. The whole solution builds and tests on every run; publishing (docs sites and
+# package pushes) skips packages whose inputs did not change (the "Changed packages" step).
+# Integration tests run against a real SQL Server (Testcontainers, pinned image) in their
+# own step after the unit tests, so a container failure reads differently from a unit one.
+# Reports: BuildReports slug "efcore" at https://hassanragai.dev/BuildReports/efcore/
+# Documentations: each package builds its own DocFX site and publishes to its own Pages
+# project (zheaisnsaabn-docs-efcore-<slug>), served at
+# https://hassanragai.dev/Documentations/EFCore/<Package>/ by the documentations-proxy Worker.
+# The hub lives in ZhEaIsNsAaBn.Documentations; no repo reads another repo, so there is no
+# GH_PAT here.
+# Publishing: Dev/UAT prereleases to GitHub Packages (NUGET_PRIVATE_FEED_URL /
+# NUGET_PRIVATE_FEED_API_KEY secrets); Prod to nuget.org through trusted publishing
+# (NUGET_USER secret, nuget-org environment with required reviewer - no stored API key).
+# Reports/docs deploy through the reusable publisher in ZhEaIsNsAaBn.BuildReports, pinned
+# by full SHA below; the Cloudflare token lives in the "reports" environment. Cloudflare
+# rule (2026-12-14): automatic publish only from Prod, one-click manual
+# (workflow_dispatch) for UAT, Dev never publishes.
+# SonarQube steps skip cleanly until SONAR_TOKEN / SONAR_PROJECT_KEY are set, so the
+# build stays green before the Sonar project exists.
+name: CI
+
+on:
+  push:
+    branches: [ Dev, UAT, Prod ]
+  pull_request:
+    branches: [ Dev ]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push supersedes a running Dev or PR run. UAT and Prod runs always finish:
+  # each one is a release candidate.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref_name == 'Dev' }}
+
+# Least privilege: read-only by default; each job adds only what it needs.
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  # Home-runner jobs reach SonarQube over the LAN; SONAR_HOST_URL_LAN wins when set.
+  SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL_LAN || vars.SONAR_HOST_URL }}
+  SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+  # Dependabot-triggered runs get no repository secrets; the Sonar steps below skip
+  # cleanly then (build/test/pack still verify).
+  SONAR_TOKEN_PRESENT: ${{ secrets.SONAR_TOKEN != '' }}
+
+jobs:
+  build:
+    name: Build, test, pack
+    # Self-hosted home runner (Docker available for the SQL Server container tests).
+    runs-on: [ self-hosted, home ]
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      status: ${{ steps.status.outputs.status }}
+      site: ${{ steps.site.outcome == 'success' }}
+      sonar: ${{ steps.base.outputs.sonar }}
+      package_version: ${{ steps.version.outputs.version }}
+      version_suffix: ${{ steps.suffix.outputs.suffix }}
+      docs_viewmodels: ${{ steps.docs_viewmodels.outcome == 'success' }}
+      viewmodels_version: ${{ steps.version.outputs.viewmodels_version }}
+      pack_viewmodels: ${{ steps.changes.outputs.pack_viewmodels }}
+      content_viewmodels: ${{ steps.changes.outputs.content_viewmodels }}
+      docs_viewmodels_changed: ${{ steps.changes.outputs.docs_viewmodels }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true    # full history + tags (gitleaks scans history; the Prod guard checks nuget.org)
+          persist-credentials: false
+
+      # Which packages this run actually changed. Build and test always cover the
+      # whole solution; publishing skips the rest. Shared build inputs (props, SDK
+      # pin, this workflow) count as changing every package. A manual run
+      # (workflow_dispatch) republishes everything.
+      # pack_<pkg>: the package content can differ (its src tree, or shared inputs).
+      # docs_<pkg>: pack inputs plus that package's DocFX site inputs (the repo
+      # guides ride on the EFCore site). Tests-only changes move neither.
+      - name: Changed packages
+        id: changes
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          all=true
+          base=""
+          case "$EVENT_NAME" in
+            pull_request) base="$PR_BASE_SHA" ;;
+            push) base="$BEFORE_SHA" ;;
+          esac
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            all=false
+            git diff --name-only "${base}...${HEAD_SHA}" > /tmp/changed-files.txt
+          else
+            echo "No usable base commit (event: $EVENT_NAME): treating every package as changed."
+            : > /tmp/changed-files.txt
+          fi
+          changed() {
+            if [ "$all" = "true" ]; then echo true; return; fi
+            local prefix
+            for prefix in "$@"; do
+              if grep -q "^${prefix}" /tmp/changed-files.txt; then echo true; return; fi
+            done
+            echo false
+          }
+          shared=$(changed "Directory.Build.props" "Directory.Packages.props" "global.json" ".github/workflows/ci.yml")
+          shared_content=$(changed "Directory.Build.props" "Directory.Packages.props" "global.json")
+          pack_viewmodels=$(changed "src/Data/ViewModels/")
+          docs_viewmodels=$(changed "src/Data/ViewModels/" "docs/docfx-viewmodels/")
+          if [ "$shared" = "true" ]; then
+            pack_viewmodels=true
+            docs_viewmodels=true
+          fi
+          # content_<pkg>: inputs that change the .nupkg itself (src tree or shared
+          # build inputs). ci.yml is excluded on purpose: editing the workflow does
+          # not change package content, so it must not trip the Prod version guard.
+          content_viewmodels=$pack_viewmodels
+          if [ "$shared" = "true" ] && [ "$shared_content" != "true" ]; then
+            content_viewmodels=$(changed "src/Data/ViewModels/")
+          fi
+          {
+            echo "pack_viewmodels=$pack_viewmodels"
+            echo "content_viewmodels=$content_viewmodels"
+            echo "docs_viewmodels=$docs_viewmodels"
+          } >> "$GITHUB_OUTPUT"
+          echo "Changed: ViewModels pack=$pack_viewmodels docs=$docs_viewmodels (shared inputs: $shared, shared content inputs: $shared_content)"
+
+      # Secret scanning on every change: local hooks can be skipped, CI cannot.
+      # Pinned release, checksum verified.
+      - name: Secret scan (gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL -o /tmp/gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --redact --exit-code 1
+
+      # Workflow security lint: offline, pinned release, checksum verified.
+      # --min-severity low: informational findings do not fail the step.
+      - name: Workflow lint (zizmor)
+        env:
+          ZIZMOR_VERSION: 1.33.1
+          ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL -o /tmp/zizmor.tar.gz "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ZIZMOR_SHA256}  /tmp/zizmor.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/zizmor.tar.gz -C /tmp zizmor
+          /tmp/zizmor --offline --min-severity low .github/workflows/
+
+      # TODO(slopthreshold): adopt SlopThreshold here - full x semi-smelly plus the
+      # built-in ZhEaIsNsAaBn packages profile - once the next SlopThreshold release
+      # publishes (adoption deferred by decision, 2026-12-15; do not wire the 2.5.0
+      # gate). The adoption is its own PR: install-tools/zh scripts, the zh check
+      # step in this spot, and the manifest rows below flip from skip to the gate
+      # outcome.
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x          # runtime for the net8.0 tests
+          global-json-file: global.json  # SDK 10.0.100, rollForward latestFeature
+
+      # The version this run ships: every package's VersionPrefix (one train, same
+      # number). `version` stays EFCore's: it is the reports site's headline version.
+      - name: Resolve package versions
+        id: version
+        shell: bash
+        run: |
+          VIEWMODELS_VERSION=$(grep -oP '(?<=<VersionPrefix>)[^<]+' src/Data/ViewModels/ZhEaIsNsAaBn.ViewModels.csproj | head -1)
+          echo "version=$VIEWMODELS_VERSION" >> "$GITHUB_OUTPUT"
+          echo "viewmodels_version=$VIEWMODELS_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Version suffix
+        id: suffix
+        shell: bash
+        run: |
+          case "${GITHUB_REF_NAME}" in
+            UAT)  suffix="rc.${GITHUB_RUN_NUMBER}" ;;
+            Prod) suffix="" ;;
+            *)    suffix="$(printf 'dev-%04d' "${GITHUB_RUN_NUMBER}")" ;;   # Dev and PRs
+          esac
+          # An environment variable, not -p:, so nested dotnet calls see the same version.
+          echo "VersionSuffix=${suffix}" >> "$GITHUB_ENV"
+          echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
+          echo "Version suffix: '${suffix}'"
+
+      - name: Base commit
+        id: base
+        shell: bash
+        run: |
+          # sonar: Dev, UAT and Prod pushes and manual runs (branch analysis on each
+          # branch) and PRs to Dev (pull-request analysis - stored separately in
+          # SonarQube, it does NOT overwrite the Dev branch analysis).
+          sonar=false
+          if [[ ( "${GITHUB_REF_NAME}" == "Dev" || "${GITHUB_REF_NAME}" == "UAT" || "${GITHUB_REF_NAME}" == "Prod" ) && ( "${GITHUB_EVENT_NAME}" == "push" || "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ) ]]; then
+            echo "${GITHUB_REF_NAME} + SonarQube: the whole solution is analysed."
+            sonar=true
+          elif [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${GITHUB_BASE_REF}" == "Dev" ]]; then
+            echo "PR to Dev + SonarQube: pull-request analysis (does not touch the Dev branch analysis)."
+            sonar=true
+          fi
+          echo "sonar=${sonar}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      # Locked restore: the committed packages.lock.json files are the resolution;
+      # a changed dependency graph fails here instead of drifting into the build.
+      - name: Restore (locked)
+        run: dotnet restore ZhEaIsNsAaBn.EFCore.slnx --locked-mode
+
+      # SonarQube gate: wraps Build and Test; "SonarQube end" waits for the gate and
+      # fails the job on a red gate. Skips until the Sonar project and token exist.
+      - name: SonarQube begin
+        id: sonar
+        if: env.SONAR_TOKEN_PRESENT == 'true' && steps.base.outputs.sonar == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          # PR expressions as environment variables, NOT interpolated into the run
+          # block: the head branch name is user-controlled (script injection).
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          sonar_args=()
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            sonar_args+=(
+              "-d:sonar.pullrequest.key=${PR_NUMBER}"
+              "-d:sonar.pullrequest.branch=${PR_BRANCH}"
+              "-d:sonar.pullrequest.base=${PR_BASE}"
+            )
+          else
+            sonar_args+=( "-d:sonar.branch.name=${BRANCH}" )
+          fi
+          dotnet sonarscanner begin \
+            -k:"${SONAR_PROJECT_KEY}" \
+            -d:sonar.host.url="${SONAR_HOST_URL}" \
+            -d:sonar.token="${SONAR_TOKEN}" \
+            -d:sonar.cs.opencover.reportsPaths="artifacts/test-results/**/coverage.opencover.xml" \
+            -d:sonar.cs.vstest.reportsPaths="artifacts/test-results/**/*.trx" \
+            -d:sonar.exclusions=**/bin/**,**/obj/**,tools/**,docs/docfx-viewmodels/templates/**,docs/**/_site/**,docs/**/api/** \\
+            -d:sonar.qualitygate.wait=true \
+            -d:sonar.qualitygate.timeout=300 \
+            -d:sonar.issue.ignore.multicriteria=todo,cstodo \
+            -d:sonar.issue.ignore.multicriteria.todo.ruleKey=githubactions:S1135 \
+            -d:sonar.issue.ignore.multicriteria.todo.resourceKey=.github/workflows/** \
+            -d:sonar.issue.ignore.multicriteria.cstodo.ruleKey=csharpsquid:S1135 \
+            -d:sonar.issue.ignore.multicriteria.cstodo.resourceKey=**/*.cs \
+            "${sonar_args[@]}"
+
+      - name: Build
+        id: build
+        run: dotnet build ZhEaIsNsAaBn.EFCore.slnx -c Release --no-restore
+
+      # Unit tests first, container tests second: the integration suites need a real
+      # SQL Server (Testcontainers, pinned image - never a floating tag, so a CU
+      # cannot change test behaviour overnight). The image is pre-pulled so a slow
+      # registry pull is not charged to the first test's timeout. No container
+      # reuse in CI: every run starts from a clean server.
+      - name: Unit tests
+        id: test
+        run: >
+          dotnet test ZhEaIsNsAaBn.EFCore.slnx -c Release --no-build
+          --filter "FullyQualifiedName!~Integration"
+          --logger trx --results-directory artifacts/test-results
+          --collect "XPlat Code Coverage" --settings tests/coverage.runsettings
+
+      - name: Pull SQL Server image
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: docker pull mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04
+
+      - name: Integration tests (SQL Server container)
+        id: test_container
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >
+          dotnet test ZhEaIsNsAaBn.EFCore.slnx -c Release --no-build
+          --filter "FullyQualifiedName~Integration"
+          --logger trx --results-directory artifacts/test-results
+          --collect "XPlat Code Coverage" --settings tests/coverage.runsettings
+
+      # Documentation (ViewModels): DocFX API reference from the XML docs + the package
+      # guide, built by the publisher's build-docs action (it injects the shared
+      # Sunset template). Runs when this package's docs inputs changed, so a broken
+      # docfx.json or a missing XML doc fails the build; an unchanged package keeps
+      # its published snapshot. Published by the publish-docs job below (Prod push,
+      # or manual dispatch on UAT/Prod; never Dev).
+      - name: Build documentation (ViewModels)
+        id: docs_viewmodels
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changes.outputs.docs_viewmodels == 'true' }}
+        uses: ZHEAISNSAABN/ZhEaIsNsAaBn.BuildReports/.github/actions/build-docs@654a5872ee977c9665de209061b8d807163509ae # BuildReports v1.2.0 2026-12-14
+        with:
+          mode: docfx
+          out-dir: docs/docfx-viewmodels/_site
+          docfx-config: docs/docfx-viewmodels/docfx.json
+          template-target-dir: docs/docfx-viewmodels/templates/zheaisnsaabn
+
+      - name: Upload docs site (ViewModels)
+        if: >-
+          ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+              && steps.docs_viewmodels.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site-viewmodels
+          path: docs/docfx-viewmodels/_site
+          retention-days: 1
+
+      # After a successful build, failed tests included: the analysis always matches
+      # this commit. Failing tests fail the job anyway; a red gate fails it here.
+      - name: SonarQube end (quality gate)
+        id: sonar_end
+        if: ${{ !cancelled() && env.SONAR_TOKEN_PRESENT == 'true' && steps.sonar.outcome == 'success' && steps.build.outcome == 'success' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end -d:sonar.token="${SONAR_TOKEN}"
+
+      - name: Upload test results
+        if: failure() && (steps.test.outcome == 'failure' || steps.test_container.outcome == 'failure')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: artifacts/test-results/**/*.trx
+          if-no-files-found: ignore
+
+      - name: Coverage report
+        if: ${{ !cancelled() && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        shell: bash
+        run: |
+          dotnet tool run reportgenerator \
+            "-reports:artifacts/test-results/**/coverage.cobertura.xml" \
+            "-targetdir:artifacts/coverage" \
+            "-reporttypes:Html;MarkdownSummaryGithub;Badges" \
+            "-sourcedirs:${GITHUB_WORKSPACE}" \
+            "-title:ZhEaIsNsAaBn.EFCore coverage"
+          cat artifacts/coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: artifacts/coverage
+          if-no-files-found: ignore
+
+      # PR gate manifest: the shared pr-gate-comment workflow (BuildReports) renders
+      # its comment from this file. The SlopThreshold row reads skip until adoption
+      # lands (see the TODO above); the verdict counts the test row.
+      - name: Write PR gate manifest
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+          CONTAINER_OUTCOME: ${{ steps.test_container.outcome }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$TEST_OUTCOME" = "success" ] && [ "$CONTAINER_OUTCOME" = "success" ]; then
+            test_status=pass; test_summary="Unit and SQL Server integration tests passed"
+          elif [ "$TEST_OUTCOME" = "failure" ] || [ "$CONTAINER_OUTCOME" = "failure" ]; then
+            test_status=fail; test_summary="Tests failed - see the CI run for details"
+          else
+            test_status=skip; test_summary="Tests did not run"
+          fi
+          COVERAGE_FILE="$(find artifacts/test-results -name coverage.cobertura.xml -print -quit 2>/dev/null || true)"
+          COVERAGE_PERCENT=""
+          if [ -n "$COVERAGE_FILE" ]; then
+            RATE="$(grep -o 'line-rate="[0-9.]*"' "$COVERAGE_FILE" | head -1 | cut -d'"' -f2)"
+            if [ -n "$RATE" ]; then
+              COVERAGE_PERCENT="$(awk -v r="$RATE" 'BEGIN { printf "%.1f", r * 100 }')"
+            fi
+          fi
+          mkdir -p artifacts/reports-input
+          jq -n \
+            --arg version "$VERSION" \
+            --arg commit "$HEAD_SHA" \
+            --arg test_status "$test_status" \
+            --arg test_summary "$test_summary" \
+            --arg coverage_percent "$COVERAGE_PERCENT" \
+            '{project: {name: "ZhEaIsNsAaBn.EFCore", commit: $commit, version: $version},
+              reports: [{slug: "unit-tests", title: "Tests (unit + SQL Server integration)", status: $test_status,
+                         summary: $test_summary},
+                        {slug: "slopthreshold", title: "SlopThreshold gate", status: "skip",
+                         summary: "Adoption pending the next SlopThreshold release"}],
+              coverage: (if $coverage_percent == "" then {}
+                         else {percent: ($coverage_percent | tonumber), threshold: 0} end)}' \
+            > artifacts/reports-input/manifest.json
+
+      - name: Upload PR gate manifest
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-input
+          path: artifacts/reports-input/manifest.json
+          if-no-files-found: ignore
+
+      # Reports site: built by the publisher's build-reports action from the manifest
+      # below. From Dev, UAT and Prod pushes / manual runs where tests ran, never
+      # from a pull request. Coverage stays report-only (threshold 0).
+      - name: Write reports manifest
+        id: manifest
+        if: >-
+          ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+              && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+          CONTAINER_OUTCOME: ${{ steps.test_container.outcome }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          if [ "$TEST_OUTCOME" = "success" ] && [ "$CONTAINER_OUTCOME" = "success" ]; then
+            status=passed; report_status=pass; summary="Unit and SQL Server integration tests passed"
+            echo "All tests passed on $BRANCH ($COMMIT)." > artifacts/unit-tests.txt
+          else
+            status=failed; report_status=fail; summary="Tests failed - see the CI run for details"
+            echo "Tests failed on $BRANCH ($COMMIT). See the CI run for the failing tests." > artifacts/unit-tests.txt
+          fi
+          COVERAGE_FILE="$(find artifacts/test-results -name coverage.cobertura.xml -print -quit 2>/dev/null || true)"
+          echo "coverage_file=$COVERAGE_FILE" >> "$GITHUB_OUTPUT"
+          jq -n \
+            --arg version "$VERSION" \
+            --arg branch "$BRANCH" \
+            --arg commit "$COMMIT" \
+            --arg status "$status" \
+            --arg report_status "$report_status" \
+            --arg summary "$summary" \
+            '{project: {name: "ZhEaIsNsAaBn.EFCore", slug: "efcore", version: $version,
+                         branch: $branch, commit: $commit, status: $status,
+                         repoUrl: "https://github.com/ZHEAISNSAABN/ZhEaIsNsAaBn.EFCore"},
+              reports: [{slug: "unit-tests", title: "Tests (unit + SQL Server integration)", status: $report_status,
+                          summary: $summary, textFile: "unit-tests.txt"}],
+              coverage: {threshold: 0, href: "coverage/"},
+              badges: [{slug: "version", label: "version", message: ("v" + $version), status: "info"},
+                       {slug: "slopthreshold", label: "SlopThreshold", message: "adoption pending", status: "skip", icon: "brand"}]}' \
+            > artifacts/manifest.json
+
+      - name: Build reports site
+        id: site
+        if: >-
+          ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+              && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        uses: ZHEAISNSAABN/ZhEaIsNsAaBn.BuildReports/.github/actions/build-reports@654a5872ee977c9665de209061b8d807163509ae # BuildReports v1.2.0 2026-12-14
+        with:
+          manifest: artifacts/manifest.json
+          out-dir: artifacts/site
+          coverage-dir: artifacts/coverage
+          coverage-file: ${{ steps.manifest.outputs.coverage_file }}
+          sonar-host-url: ${{ vars.SONAR_HOST_URL }}
+          sonar-project-key: ${{ vars.SONAR_PROJECT_KEY }}
+          sonar-token: ${{ secrets.SONAR_TOKEN }}
+          sonar-badge-token: ${{ secrets.SONAR_BADGE_TOKEN }}
+
+      - name: Upload reports site
+        if: ${{ !cancelled() && steps.site.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-site
+          path: artifacts/site
+          retention-days: 1
+
+      # Every packable package in the bundle; the publish jobs push what is here.
+      # Runs on PRs too: package validation (net8.0/net10.0 API compatibility) is
+      # part of the gate, not a release-time surprise. The output dir is wiped
+      # first: this is a self-hosted runner, so a stale .nupkg from an earlier run
+      # would otherwise ride into this run's artifact.
+      - name: Pack
+        shell: bash
+        run: |
+          rm -rf artifacts/packages
+          dotnet pack src/Data/ViewModels/ZhEaIsNsAaBn.ViewModels.csproj -c Release --no-build -o artifacts/packages
+
+      # SBOM for the release: SPDX inventory from this run's exact package output
+      # and lock files, kept as a run artifact beside the .nupkg.
+      - name: Generate SBOM
+        if: github.event_name == 'push'
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          dotnet tool install --tool-path artifacts/tools Microsoft.Sbom.DotNetTool --version 4.1.13
+          ./artifacts/tools/sbom-tool generate -b artifacts/packages -bc . -pn ZhEaIsNsAaBn.EFCore -pv "$PACKAGE_VERSION" -ps ZhEaIsNsAaBn
+
+      - name: Upload SBOM
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.ref_name }}-${{ github.run_number }}
+          path: artifacts/packages/_manifest/spdx_2.2/manifest.spdx.json
+          if-no-files-found: error
+
+      - name: Upload packages
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ github.ref_name }}-${{ github.run_number }}
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/*.snupkg
+
+      # The run outcome the publish jobs register. Runs even after a failure, so
+      # the output exists for failed runs too.
+      - name: Run status
+        id: status
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" = "success" ]; then
+            echo "status=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+          fi
+
+  # One gate summary comment per PR, updated in place, rendered by the shared
+  # pr-gate-comment workflow in BuildReports (pinned SHA, never the PR under
+  # review). Same-repo PRs only; Dependabot excluded (read-only token).
+  pr-comment:
+    name: PR gate comment
+    needs: build
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' }}
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+    uses: ZHEAISNSAABN/ZhEaIsNsAaBn.BuildReports/.github/workflows/pr-gate-comment.yml@654a5872ee977c9665de209061b8d807163509ae # BuildReports v1.2.0 2026-12-14
+    with:
+      manifest-artifact: reports-input
+      reports-url: https://hassanragai.dev/BuildReports/efcore/
+      sonar-host-url: ${{ vars.SONAR_HOST_URL }}
+      sonar-project-key: ${{ vars.SONAR_PROJECT_KEY }}
+    secrets:
+      sonar-token: ${{ secrets.SONAR_TOKEN }}
+
+  # Pushes the packages build packed. Only after a fully green build, so a red
+  # run never publishes. Dev/UAT go to GitHub Packages.
+  publish:
+    name: Publish packages (GitHub Packages)
+    needs: build
+    if: github.event_name == 'push' && (github.ref_name == 'Dev' || github.ref_name == 'UAT')
+    runs-on: [ self-hosted, home ]
+    timeout-minutes: 10
+    permissions:
+      packages: write   # push to GitHub Packages (Dev/UAT)
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-${{ github.ref_name }}-${{ github.run_number }}
+          path: artifacts/packages
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # Only packages whose inputs changed are pushed; an unchanged package keeps
+      # its previous Dev/UAT version. --skip-duplicate: re-running is harmless.
+      - name: Push to GitHub Packages (Dev, UAT)
+        shell: bash
+        env:
+          VERSION_SUFFIX: ${{ needs.build.outputs.version_suffix }}
+          NUGET_PRIVATE_FEED_URL: ${{ secrets.NUGET_PRIVATE_FEED_URL }}
+          NUGET_PRIVATE_FEED_API_KEY: ${{ secrets.NUGET_PRIVATE_FEED_API_KEY }}
+          VIEWMODELS_VERSION: ${{ needs.build.outputs.viewmodels_version }}
+          CHANGED_VIEWMODELS: ${{ needs.build.outputs.pack_viewmodels }}
+        run: |
+          push_pkg() {
+            if [ "$3" != "true" ]; then
+              echo "Skipping $1: unchanged in this run."
+              return 0
+            fi
+            local full="$2"
+            if [ -n "$VERSION_SUFFIX" ]; then full="$2-$VERSION_SUFFIX"; fi
+            dotnet nuget push "artifacts/packages/$1.$full.nupkg" --source "$NUGET_PRIVATE_FEED_URL" --api-key "$NUGET_PRIVATE_FEED_API_KEY" --skip-duplicate
+          }
+          push_pkg "ZhEaIsNsAaBn.ViewModels" "$VIEWMODELS_VERSION" "$CHANGED_VIEWMODELS"
+
+  # Prod publishes to nuget.org via trusted publishing (OIDC - no stored API key;
+  # the policy on nuget.org names this repo, this workflow file and the nuget-org
+  # environment). The environment requires a manual approval, so a merge to Prod
+  # never publishes on its own: published versions cannot be deleted.
+  publish-nuget:
+    name: Publish to nuget.org (Prod)
+    needs: build
+    if: github.event_name == 'push' && github.ref_name == 'Prod'
+    runs-on: [ self-hosted, home ]
+    timeout-minutes: 10
+    environment: nuget-org
+    permissions:
+      id-token: write   # OIDC token for nuget.org trusted publishing (Prod)
+      contents: write   # attach packages to the GitHub release
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-${{ github.ref_name }}-${{ github.run_number }}
+          path: artifacts/packages
+      - name: Download SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom-${{ github.ref_name }}-${{ github.run_number }}
+          path: artifacts/sbom
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # Decide the Prod publish set from nuget.org itself, not from the diff
+      # alone: a package publishes when its exact version is missing on nuget.org
+      # (a failed publish heals on the next Prod run). A version that IS on
+      # nuget.org while its content inputs changed fails the job - bump that
+      # package's VersionPrefix and re-promote. Re-running a published Prod run
+      # is a no-op success.
+      - name: Decide Prod publish set
+        id: decide
+        shell: bash
+        env:
+          VIEWMODELS_VERSION: ${{ needs.build.outputs.viewmodels_version }}
+          CONTENT_VIEWMODELS: ${{ needs.build.outputs.content_viewmodels }}
+        run: |
+          decide() {
+            local lower idx code
+            lower=$(echo "$1" | tr '[:upper:]' '[:lower:]')
+            idx=$(mktemp)
+            code=$(curl -sS -o "$idx" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/${lower}/index.json") || code=000
+            case "$code" in
+              404)
+                echo "$1 $2: not on nuget.org yet - publishing."
+                echo "publish_$4=true" >> "$GITHUB_OUTPUT" ;;
+              200)
+                if grep -qF "\"$2\"" "$idx"; then
+                  if [ "$3" = "true" ]; then
+                    echo "::error::$1 $2 is already on nuget.org, but its content inputs changed in this release. Bump its VersionPrefix and re-promote."
+                    return 1
+                  fi
+                  echo "$1 $2: already on nuget.org and unchanged - skipping."
+                  echo "publish_$4=false" >> "$GITHUB_OUTPUT"
+                else
+                  echo "$1 $2: version not yet on nuget.org - publishing."
+                  echo "publish_$4=true" >> "$GITHUB_OUTPUT"
+                fi ;;
+              *) echo "::error::Could not check nuget.org for $1 (HTTP $code); refusing to publish blind."; return 1 ;;
+            esac
+          }
+          decide "ZhEaIsNsAaBn.ViewModels" "$VIEWMODELS_VERSION" "$CONTENT_VIEWMODELS" viewmodels
+
+      - name: NuGet login (OIDC -> temp API key)
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }} # nuget.org profile name (ZhEaIsNsAaBn), NOT the email
+
+      # Pushes exactly the versions the decide step selected, by exact file name.
+      # No --skip-duplicate: a duplicate here must fail loudly.
+      - name: Push to nuget.org (Prod)
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          VIEWMODELS_VERSION: ${{ needs.build.outputs.viewmodels_version }}
+          PUBLISH_VIEWMODELS: ${{ steps.decide.outputs.publish_viewmodels }}
+        run: |
+          push_pkg() {
+            if [ "$3" != "true" ]; then
+              echo "Skipping $1 $2: already published and unchanged."
+              return 0
+            fi
+            dotnet nuget push "artifacts/packages/$1.$2.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+          }
+          push_pkg "ZhEaIsNsAaBn.ViewModels" "$VIEWMODELS_VERSION" "$PUBLISH_VIEWMODELS"
+
+      # Mirror the published packages onto the GitHub release for this version
+      # (tag v<EFCore version>): the exact .nupkg bytes plus the SBOM, for manual
+      # or offline installs and provenance. Idempotent alongside the decide step.
+      - name: Attach packages to GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VIEWMODELS_VERSION: ${{ needs.build.outputs.viewmodels_version }}
+        run: |
+          tag="v$VIEWMODELS_VERSION"
+          api="https://api.github.com/repos/$REPO"
+          rel=$(mktemp)
+          code=$(curl -sS -o "$rel" -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/releases/tags/$tag") || code=000
+          if [ "$code" = "404" ]; then
+            echo "No release $tag yet - creating it."
+            code=$(curl -sS -o "$rel" -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/releases" -d "{\"tag_name\":\"$tag\",\"name\":\"ZhEaIsNsAaBn.EFCore $tag\",\"generate_release_notes\":true}") || code=000
+            if [ "$code" != "201" ]; then echo "::error::Release creation failed (HTTP $code)."; cat "$rel"; exit 1; fi
+          elif [ "$code" != "200" ]; then
+            echo "::error::Could not read release $tag (HTTP $code)."; cat "$rel"; exit 1
+          fi
+          upload_url=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['upload_url'].split('{')[0])" "$rel")
+          existing=$(python3 -c "import json,sys; print(' '.join(a['name'] for a in json.load(open(sys.argv[1])).get('assets', [])))" "$rel")
+          upload_asset() {
+            local file="$1" name="$2"
+            case " $existing " in
+              *" $name "*) echo "Asset $name already on release $tag - skipping."; return 0 ;;
+            esac
+            local out code
+            out=$(mktemp)
+            code=$(curl -sS -o "$out" -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary "@$file" "$upload_url?name=$name") || code=000
+            if [ "$code" != "201" ]; then echo "::error::Upload of $name failed (HTTP $code)."; cat "$out"; exit 1; fi
+            echo "Uploaded $name to release $tag."
+          }
+          upload_asset "artifacts/packages/ZhEaIsNsAaBn.ViewModels.$VIEWMODELS_VERSION.nupkg" "ZhEaIsNsAaBn.ViewModels.$VIEWMODELS_VERSION.nupkg"
+          upload_asset "artifacts/sbom/manifest.spdx.json" "ZhEaIsNsAaBn.EFCore.$VIEWMODELS_VERSION.spdx.json"
+
+  # Reports and docs publishing through the reusable publisher in
+  # ZhEaIsNsAaBn.BuildReports: deploy to this repo's own Cloudflare Pages projects
+  # and register the run in KV - failed runs included. Cloudflare rule: automatic
+  # publish only from Prod, manual dispatch for UAT, Dev never. The Cloudflare
+  # token lives in the "reports" environment (deployment branches UAT, Prod).
+  publish-reports:
+    name: Publish reports
+    needs: build
+    if: ${{ !cancelled() && ((github.event_name == 'push' && github.ref_name == 'Prod') || (github.event_name == 'workflow_dispatch' && (github.ref_name == 'UAT' || github.ref_name == 'Prod'))) }}
+    permissions:
+      actions: read   # download this run's artifacts
+    uses: ZHEAISNSAABN/ZhEaIsNsAaBn.BuildReports/.github/workflows/publish-reports.yml@654a5872ee977c9665de209061b8d807163509ae # BuildReports v1.2.0 2026-12-14
+    with:
+      site-present: ${{ needs.build.outputs.site }}
+      pages-project: zheaisnsaabn-reports-efcore
+      slug: efcore
+      name: ZhEaIsNsAaBn.EFCore
+      version: ${{ needs.build.outputs.package_version }}
+      status: ${{ needs.build.outputs.status }}
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      kv-namespace-id: ${{ vars.REPORTS_KV_ID }}
+      runs-on-json: '["self-hosted","home"]'
+      environment-url: https://hassanragai.dev/BuildReports/efcore/
+    secrets:
+      cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+
+  publish-docs-viewmodels:
+    name: Publish docs (ViewModels)
+    needs: build
+    # Skipped when the package's docs inputs did not change: the published
+    # snapshot already matches this code (a manual run republishes everything).
+    if: ${{ !cancelled() && ((github.event_name == 'push' && github.ref_name == 'Prod') || (github.event_name == 'workflow_dispatch' && (github.ref_name == 'UAT' || github.ref_name == 'Prod'))) && needs.build.outputs.docs_viewmodels_changed == 'true' }}
+    permissions:
+      actions: read   # download this run's artifacts
+    uses: ZHEAISNSAABN/ZhEaIsNsAaBn.BuildReports/.github/workflows/publish-docs.yml@654a5872ee977c9665de209061b8d807163509ae # BuildReports v1.2.0 2026-12-14
+    with:
+      artifact-name: docs-site-viewmodels
+      site-present: ${{ needs.build.outputs.docs_viewmodels == 'true' }}
+      pages-project: zheaisnsaabn-docs-efcore-viewmodels
+      registry: docs-pkg
+      slug: viewmodels
+      repo: efcore
+      repo-name: ZhEaIsNsAaBn.EFCore
+      name: ZhEaIsNsAaBn.ViewModels
+      package: ViewModels
+      description: 'Shared models for .NET apps - PagedResult<T>, OrderDirection and per-environment settings, zero dependencies. Package: ZhEaIsNsAaBn.ViewModels.'
+      version: ${{ needs.build.outputs.viewmodels_version }}
+      status: ${{ needs.build.outputs.status }}
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      kv-namespace-id: ${{ vars.CLOUDFLARE_KV_DOCS_ID }}
+      runs-on-json: '["self-hosted","home"]'
+    secrets:
+      cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+

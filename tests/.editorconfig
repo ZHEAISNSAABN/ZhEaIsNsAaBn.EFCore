@@ -1,0 +1,35 @@
+# Test relaxations (ST-TEST-10). Everything not listed here inherits the root.
+[*.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1031.severity = suggestion
+# Size caps still apply to tests (ST-PAT-11) but as suggestions: long arrange
+# blocks belong in builders/fixtures (ST-TEST-08), not in relaxed severities.
+dotnet_diagnostic.MA0051.severity = suggestion
+dotnet_diagnostic.S138.severity = suggestion
+dotnet_diagnostic.CA1502.severity = suggestion
+dotnet_diagnostic.S2325.severity = none
+dotnet_diagnostic.CA1822.severity = none
+
+# Test fixtures are public for NUnit discovery; IDE0005 needs GenerateDocumentationFile.
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.IDE0005.severity = none
+
+# EF Core test patterns: model files group the test entities/contexts of one
+# fixture (MA0048), the sync APIs are under test next to the async ones
+# (S6966/CA1849), test doubles are instantiated by DI (CA1812), integration
+# tests couple to the whole surface on purpose (CA1506), and entity
+# navigations keep their setters for EF materialization (CA1002/CA2227/MA0016).
+dotnet_diagnostic.MA0048.severity = none
+dotnet_diagnostic.S6966.severity = none
+dotnet_diagnostic.CA1849.severity = none
+dotnet_diagnostic.CA1812.severity = none
+dotnet_diagnostic.CA1506.severity = none
+dotnet_diagnostic.CA1002.severity = none
+dotnet_diagnostic.CA2227.severity = none
+dotnet_diagnostic.MA0016.severity = none
+dotnet_diagnostic.CA2025.severity = none
+dotnet_diagnostic.CA2000.severity = none
+dotnet_diagnostic.CA1030.severity = none
+dotnet_diagnostic.CA1062.severity = none

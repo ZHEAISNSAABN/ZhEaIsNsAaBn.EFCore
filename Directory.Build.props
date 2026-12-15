@@ -1,0 +1,76 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <!-- Drop net8.0 once no consuming app is on .NET 8. A project that can't multi-target (e.g. Xamarin) overrides TargetFrameworks in its own .csproj. -->
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <AnalysisLevelSecurity>latest-all</AnalysisLevelSecurity>
+    <AnalysisModeSecurity>latest-all</AnalysisModeSecurity>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1903;NU1904</WarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!-- Versioning (STYLE_GUIDE S11): each src csproj sets VersionPrefix. CI sets VersionSuffix as an
+       environment variable (Dev dev-NNNN, UAT rc.N, Prod empty); local builds default to dev-0001. -->
+  <PropertyGroup>
+    <VersionSuffix Condition="'$(VersionSuffix)' == '' And '$(CI)' != 'true'">dev-0001</VersionSuffix>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <!-- Package metadata - same for every ZhEaIsNsAaBn package -->
+  <PropertyGroup>
+    <Authors>Hassan Ragai</Authors>
+    <Company>ZhEaIsNsAaBn</Company>
+    <Product>ZhEaIsNsAaBn</Product>
+    <Copyright>(c) Hassan Ragai</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>zheaisnsaabn;dotnet</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <RepositoryUrl>https://github.com/ZHEAISNSAABN/ZhEaIsNsAaBn.EFCore</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <!-- Only src projects are packable -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.Contains('\src\')) Or $(MSBuildProjectDirectory.Contains('/src/'))">
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$(MSBuildProjectDirectory.Contains('\src\')) And !$(MSBuildProjectDirectory.Contains('/src/'))">
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- XML docs only for packages; tests stay doc-free. Package validation
+       gates every pack: the net8.0 and net10.0 assets must expose a compatible
+       API surface. After 0.9.0 publishes, PackageValidationBaselineVersion
+       joins here so accidental binary breaks fail the pack. -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <!-- Each package ships its own README.md (STYLE_GUIDE S11), next to its .csproj -->
+    <None Include="$(MSBuildProjectDirectory)\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Analyzer pack (same pins as ZhEaIsNsAaBn.Essentials). Analyzer-only
+       packages: PrivateAssets=all keeps them out of package dependencies. -->
+  <ItemGroup>
+    <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all" />
+    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

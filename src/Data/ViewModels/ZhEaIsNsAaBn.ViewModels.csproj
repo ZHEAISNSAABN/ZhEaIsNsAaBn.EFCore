@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFrameworks, metadata and packaging come from Directory.Build.props -->
+  <PropertyGroup>
+    <PackageId>ZhEaIsNsAaBn.ViewModels</PackageId>
+    <AssemblyName>ZhEaIsNsAaBn.ViewModels</AssemblyName>
+    <RootNamespace>ZhEaIsNsAaBn.ViewModels</RootNamespace>
+    <VersionPrefix>0.9.0</VersionPrefix>
+    <Title>ViewModels - Shared models for .NET apps</Title>
+    <Description>Shared models for .NET apps: paged results, sort direction and per-environment settings. Zero dependencies, net8.0 and net10.0.</Description>
+    <PackageTags>dotnet;csharp;viewmodels;paging;settings;zheaisnsaabn</PackageTags>
+    <PackageProjectUrl>https://hassanragai.dev/Documentations/EFCore/ViewModels/</PackageProjectUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>First release: PagedResult, OrderDirection and per-environment settings, zero dependencies, net8.0 and net10.0.</PackageReleaseNotes>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>
