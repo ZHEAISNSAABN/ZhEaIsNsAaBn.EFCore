@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFrameworks, metadata and packaging come from Directory.Build.props -->
+  <PropertyGroup>
+    <PackageId>ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore</PackageId>
+    <AssemblyName>ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore</AssemblyName>
+    <RootNamespace>ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore</RootNamespace>
+    <VersionPrefix>0.9.0</VersionPrefix>
+    <Title>ExceptionHandlers.EFCore - Database exceptions as BaseResponse</Title>
+    <Description>Maps EF Core database exceptions to the BaseResponse envelope through the failing context's IDbErrorClassifier, registered with WithDatabaseHandler() on the ZhEaIsNsAaBn exception-handlers builder. Provider-neutral. net8.0 and net10.0.</Description>
+    <PackageTags>dotnet;csharp;aspnetcore;efcore;exception-handling;error-handling;zheaisnsaabn</PackageTags>
+    <PackageProjectUrl>https://hassanragai.dev/Documentations/EFCore/ExceptionHandlers.EFCore/</PackageProjectUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>First release: DatabaseExceptionHandler for DbUpdateException and DbUpdateConcurrencyException, classified per failing DbContext, log event id 3, net8.0 and net10.0.</PackageReleaseNotes>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Data\EFCore\ZhEaIsNsAaBn.EFCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>
