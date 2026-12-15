@@ -1,0 +1,13 @@
+# ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore
+
+> Maps EF Core database exceptions to the BaseResponse envelope through the failing context's IDbErrorClassifier. Provider-neutral. Targets net8.0 and net10.0.
+
+## Docs
+
+- [Overview](https://hassanragai.dev/Documentations/EFCore/ExceptionHandlers.EFCore/): install, quick start, features.
+- [Getting started](https://hassanragai.dev/Documentations/EFCore/ExceptionHandlers.EFCore/getting-started.html): the guided path.
+
+## API
+
+- [API reference](https://hassanragai.dev/Documentations/EFCore/ExceptionHandlers.EFCore/api/ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore/): generated from XML docs.
+- [NuGet](https://www.nuget.org/packages/ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore): package page, versions and release notes.

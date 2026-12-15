@@ -17,9 +17,15 @@
     <Project Path="src/Data/EFCore/ZhEaIsNsAaBn.EFCore.csproj" />
     <Project Path="src/Data/EFCore.SqlServer/ZhEaIsNsAaBn.EFCore.SqlServer.csproj" />
   </Folder>
+  <Folder Name="/src/AspNetCore/">
+    <Project Path="src/AspNetCore/ExceptionHandlers.EFCore/ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore.csproj" />
+  </Folder>
   <Folder Name="/tests/Data/">
     <Project Path="tests/Data/ViewModels.Tests/ZhEaIsNsAaBn.ViewModels.Tests.csproj" />
     <Project Path="tests/Data/EFCore.Tests/ZhEaIsNsAaBn.EFCore.Tests.csproj" />
     <Project Path="tests/Data/EFCore.SqlServer.Tests/ZhEaIsNsAaBn.EFCore.SqlServer.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/AspNetCore/">
+    <Project Path="tests/AspNetCore/ExceptionHandlers.EFCore.Tests/ZhEaIsNsAaBn.AspNetCore.ExceptionHandlers.EFCore.Tests.csproj" />
   </Folder>
 </Solution>
