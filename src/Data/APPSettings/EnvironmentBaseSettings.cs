@@ -1,4 +1,4 @@
-namespace ZhEaIsNsAaBn.ViewModels;
+namespace ZhEaIsNsAaBn.APPSettings;
 
 /// <summary>One setting with a value per environment. Read the current one with <see cref="EnvironmentHelper.GetValue"/>.</summary>
 public class EnvironmentBaseSettings

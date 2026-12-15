@@ -1,4 +1,4 @@
-namespace ZhEaIsNsAaBn.ViewModels;
+namespace ZhEaIsNsAaBn.APPSettings;
 
 /// <summary>Picks the value for the current environment from an <see cref="EnvironmentBaseSettings"/>.</summary>
 public static class EnvironmentHelper

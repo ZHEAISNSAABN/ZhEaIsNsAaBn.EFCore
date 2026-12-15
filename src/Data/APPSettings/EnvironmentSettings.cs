@@ -1,4 +1,4 @@
-namespace ZhEaIsNsAaBn.ViewModels;
+namespace ZhEaIsNsAaBn.APPSettings;
 
 /// <summary>Which environment the app runs in. Bind it from the <c>EnvironmentSettings</c> configuration section.</summary>
 public class EnvironmentSettings

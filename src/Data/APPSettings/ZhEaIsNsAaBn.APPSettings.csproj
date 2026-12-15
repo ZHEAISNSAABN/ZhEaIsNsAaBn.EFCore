@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFrameworks, metadata and packaging come from Directory.Build.props -->
+  <PropertyGroup>
+    <PackageId>ZhEaIsNsAaBn.APPSettings</PackageId>
+    <AssemblyName>ZhEaIsNsAaBn.APPSettings</AssemblyName>
+    <RootNamespace>ZhEaIsNsAaBn.APPSettings</RootNamespace>
+    <VersionPrefix>0.9.0</VersionPrefix>
+    <Title>APPSettings - Application settings for .NET apps</Title>
+    <Description>Application settings building blocks: per-environment values (Dev, UAT, Production) picked by the bound EnvironmentSettings, falling back to UAT when no environment is set. Zero dependencies, net8.0 and net10.0.</Description>
+    <PackageTags>dotnet;csharp;settings;configuration;environment;appsettings;zheaisnsaabn</PackageTags>
+    <PackageProjectUrl>https://hassanragai.dev/Documentations/EFCore/APPSettings/</PackageProjectUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>First release: EnvironmentSettings, EnvironmentBaseSettings and EnvironmentHelper, extracted from ZhEaIsNsAaBn.ViewModels into their own package (namespace ZhEaIsNsAaBn.APPSettings). Zero dependencies, net8.0 and net10.0.</PackageReleaseNotes>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>
