@@ -107,6 +107,26 @@ await db.Orders.IgnoreQueryFilters().Where( o => o.Id == id ).RestoreAsync( db )
 | `WithAuditing<TId>( o => ... )` | `AuditInterceptor<TId>` on this context's options (user provider from DI); last call wins |
 | `WithSoftDeleteFilter()` | the `!flag` query filter on this context's model |
 
+## Model conventions
+`BaseDbContext<T>` and `BaseIdentityDbContext<...>` apply shared conventions around `CustomConfiguration` and the assembly configurations. **Not configuring them keeps the full default set** - the fallback. Override `Conventions` to turn conventions off, or the opt-in ones on:
+```csharp
+protected override ModelConventions Conventions => new() { DecimalPrecision = false, EnumsAsText = true };
+// or: protected override ModelConventions Conventions => ModelConventions.None;   // everything off
+```
+| Convention | Default | What it does |
+|---|---|---|
+| `BaseEntityDefaults` | on | `CreatedDate` required + provider default SQL (`getdate()` on SQL Server) |
+| `DecimalPrecision` (`DecimalPrecisionValue` / `DecimalScale`) | on, 18 / 2 | precision and scale on every `decimal` property |
+| `RestrictDeleteBehaviors` | on | every foreign key deletes with `Restrict`; a configuration can still set a cascade per relationship |
+| `OwnershipClientCascade` | on | an ownership key still `Restrict` after the configurations becomes `ClientCascade` (owned entity goes with its owner, database FK stays `NO ACTION`) |
+| `StatusUserMaxLength` (`StatusUserMaxLengthValue`) | on, 50 | maximum length on `StatusUser` |
+| `GuidKeyDefaultSql` | on | Guid keys get the provider default SQL (`NEWSEQUENTIALID()` on SQL Server); no-op without a provider package |
+| `ApplyConfigurationsFromAssembly` | on | every `IEntityTypeConfiguration<T>` in the configuration assembly is applied |
+| `EnumsAsText` | off | enums stored by name as Unicode text of 50 (`nvarchar(50)`) |
+| `UlongAsText` | off | `ulong` stored as Unicode text of 20 (`nvarchar(20)`) |
+
+`ModelConventions.Default` is the full set above; `ModelConventions.None` is every toggle off. The first three run before `CustomConfiguration`, the rest after the assembly configurations - so `EnumsAsText` / `UlongAsText` also cover entities a configuration introduced.
+
 ## Error texts and localization
 Classified errors carry a stable `Error.Code` and an English `Error.Message`. The built-in texts (English + Arabic) ship as resources keyed by code; register them with error localization so a classified error answers in the request culture:
 ```csharp
@@ -126,7 +146,7 @@ Each context picks its provider: `.WithSqlServer()` after its `WithDbContext<T>(
 | `IModelDefaultsProvider` | `CreatedDate` and Guid-key default SQL | no database default (the app sets `CreatedDate`) |
 
 ## Features
-- **`BaseDbContext<T>`, `BaseIdentityDbContext<...>`** - required `CreatedDate`, decimals precision 18 / scale 2, restrict-delete FKs (audit fields: `WithAuditing`); database defaults (`getdate()`, `NEWSEQUENTIALID()` on SQL Server) from the provider; `OnModelCreating` is sealed, override `CustomConfiguration`.
+- **`BaseDbContext<T>`, `BaseIdentityDbContext<...>`** - shared model conventions (required `CreatedDate`, decimals precision 18 / scale 2, restrict-delete FKs, provider database defaults), each configurable through `Conventions` / `ModelConventions` with the full set as the fallback (audit fields: `WithAuditing`); `OnModelCreating` is sealed, override `CustomConfiguration`.
 - **`PhoneNumber` columns are opt-in** - this package has no libphonenumber dependency. Add **ZhEaIsNsAaBn.EFCore.PhoneNumbers** and one line, `modelBuilder.ConfigurePhoneNumberProperties()` in `CustomConfiguration` (optional default region for national-format numbers). Without it, a model with `PhoneNumber` properties fails to build - loud, never a silent wrong mapping.
 - **Saving** (`DbContextSaveExtensions`) - `SaveChangesSafe[Async]` -> `LayerResponse<int>`.
 - **Transactions** (`DbContextTransactionExtensions`) - `ExecuteInTransactionAsync`, `Begin` / `Commit` / `RollbackTransactionSafe[Async]`.

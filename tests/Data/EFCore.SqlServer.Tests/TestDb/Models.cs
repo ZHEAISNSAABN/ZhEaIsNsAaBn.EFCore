@@ -52,7 +52,9 @@ public sealed class GadgetDbContext( DbContextOptions<GadgetDbContext> options )
     public DbSet<Token> Tokens => Set<Token>();
 
 
-    public override void CustomConfiguration( ModelBuilder modelBuilder ) => GadgetModel.Configure( modelBuilder, ConfigureEnumsProperties, ConfigureUlongProperties );
+    protected override ModelConventions Conventions => new() { EnumsAsText = true, UlongAsText = true };
+
+    public override void CustomConfiguration( ModelBuilder modelBuilder ) => GadgetModel.Configure( modelBuilder );
 }
 
 /// Second context type for the side-by-side tests: same model, its own options.
@@ -64,17 +66,14 @@ public sealed class OtherGadgetDbContext( DbContextOptions<OtherGadgetDbContext>
     public DbSet<Token> Tokens => Set<Token>();
 
 
-    public override void CustomConfiguration( ModelBuilder modelBuilder ) => GadgetModel.Configure( modelBuilder, ConfigureEnumsProperties, ConfigureUlongProperties );
+    protected override ModelConventions Conventions => new() { EnumsAsText = true, UlongAsText = true };
+
+    public override void CustomConfiguration( ModelBuilder modelBuilder ) => GadgetModel.Configure( modelBuilder );
 }
 
 /// Model configuration shared by the test contexts (kept out of <see cref="IEntityTypeConfiguration{TEntity}"/> so the legacy context can reuse it).
 internal static class GadgetModel
 {
-    internal static void Configure( ModelBuilder modelBuilder, Action<ModelBuilder> enums, Action<ModelBuilder> ulongs )
-    {
-        modelBuilder.Entity<Token>().HasIndex( x => x.Code ).IsUnique();
-
-        enums( modelBuilder );
-        ulongs( modelBuilder );
-    }
+    internal static void Configure( ModelBuilder modelBuilder )
+        => modelBuilder.Entity<Token>().HasIndex( x => x.Code ).IsUnique();
 }

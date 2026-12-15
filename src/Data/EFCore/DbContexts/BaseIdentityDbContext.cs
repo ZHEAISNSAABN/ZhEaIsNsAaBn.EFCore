@@ -82,23 +82,12 @@ public abstract class BaseIdentityDbContext< TAppDbContext, TIdentityUser, TIden
     /// <param name="modelBuilder">The model builder.</param>
     public virtual void CustomConfiguration( ModelBuilder modelBuilder ) { }
 
-    /// <summary>Stores every enum property by name as Unicode text of 50 (<c>nvarchar(50)</c> on SQL Server). Call it from <see cref="CustomConfiguration"/> if wanted.</summary>
-    /// <param name="modelBuilder">The model builder.</param>
-    protected virtual void ConfigureEnumsProperties( ModelBuilder modelBuilder )
-    {
-        ArgumentNullException.ThrowIfNull( modelBuilder );
-
-        BaseDbContextConfiguration.ConfigureEnumsProperties( modelBuilder );
-    }
-
-    /// <summary>Stores every <see cref="ulong"/> property as Unicode text of 20 (<c>nvarchar(20)</c> on SQL Server). Call it from <see cref="CustomConfiguration"/> if wanted.</summary>
-    /// <param name="modelBuilder">The model builder.</param>
-    protected virtual void ConfigureUlongProperties( ModelBuilder modelBuilder )
-    {
-        ArgumentNullException.ThrowIfNull( modelBuilder );
-
-        BaseDbContextConfiguration.ConfigureUlongProperties( modelBuilder );
-    }
+    /// <summary>
+    /// Which shared model conventions apply. Not overriding keeps every convention at its default - the
+    /// full-support fallback. Override to turn conventions off (or the opt-in ones on):
+    /// <c>protected override ModelConventions Conventions =&gt; new() { DecimalPrecision = false, EnumsAsText = true };</c>
+    /// </summary>
+    protected virtual ModelConventions Conventions => ModelConventions.Default;
 
     /// <summary>Applies the shared conventions, <see cref="CustomConfiguration"/>, the assembly configurations and the Identity model.</summary>
     /// <param name="builder">The model builder.</param>
@@ -106,7 +95,7 @@ public abstract class BaseIdentityDbContext< TAppDbContext, TIdentityUser, TIden
     {
         ArgumentNullException.ThrowIfNull( builder );
 
-        BaseDbContextConfiguration.OnModelCreating( builder, CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider() );
+        BaseDbContextConfiguration.OnModelCreating( builder, CustomConfiguration, _configurationAssembly, this.GetModelDefaultsProvider(), Conventions );
 
 
         base.OnModelCreating( builder );
