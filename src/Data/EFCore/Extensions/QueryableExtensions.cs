@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Reflection;
-using LinqKit;
+using ZhEaIsNsAaBn.EFCore;
 
 // ReSharper disable once CheckNamespace
 namespace Microsoft.EntityFrameworkCore;
@@ -88,10 +88,7 @@ public static class QueryableExtensions
         if ( conditions.Count == 0 ) { return query.Where( _ => false ); }
 
 
-        Expression<Func<TEntity, bool>> none = PredicateBuilder.New<TEntity>( false );
-
-
-        return query.Where( conditions.Aggregate( none, ( predicate, condition ) => predicate.Or( condition ) ) );
+        return query.Where( PredicateCombiner.Or( conditions ) );
     }
 
     /// <summary>Keeps rows whose text <paramref name="selector"/> contains <paramref name="value"/>; no filter when it is null or blank.</summary>

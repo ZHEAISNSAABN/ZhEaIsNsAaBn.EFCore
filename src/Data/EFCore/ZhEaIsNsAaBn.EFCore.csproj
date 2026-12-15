@@ -19,7 +19,6 @@
     <PackageReference Include="ZhEaIsNsAaBn.Domain" />
     <PackageReference Include="ZhEaIsNsAaBn.LayerResponse" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
-    <PackageReference Include="LinqKit.Microsoft.EntityFrameworkCore" />
   </ItemGroup>
 
   <ItemGroup>
