@@ -346,7 +346,7 @@ jobs:
             -d:sonar.token="${SONAR_TOKEN}" \
             -d:sonar.cs.opencover.reportsPaths="artifacts/test-results/**/coverage.opencover.xml" \
             -d:sonar.cs.vstest.reportsPaths="artifacts/test-results/**/*.trx" \
-            -d:sonar.exclusions=**/bin/**,**/obj/**,tools/**,docs/docfx-viewmodels/templates/**,docs/docfx-efcore/templates/**,docs/docfx-efcoresqlserver/templates/**,docs/docfx-efcorephonenumbers/templates/**,docs/docfx-appsettings/templates/**,docs/docfx-efcoreidentity/templates/**,docs/docfx-exceptionhandlers-efcore/templates/**,docs/**/_site/**,docs/**/api/** \\
+            -d:sonar.exclusions=**/bin/**,**/obj/**,tools/**,docs/docfx-viewmodels/templates/**,docs/docfx-efcore/templates/**,docs/docfx-efcoresqlserver/templates/**,docs/docfx-efcorephonenumbers/templates/**,docs/docfx-appsettings/templates/**,docs/docfx-efcoreidentity/templates/**,docs/docfx-exceptionhandlers-efcore/templates/**,docs/**/_site/**,docs/**/api/** \
             -d:sonar.qualitygate.wait=true \
             -d:sonar.qualitygate.timeout=300 \
             -d:sonar.issue.ignore.multicriteria=todo,cstodo \
