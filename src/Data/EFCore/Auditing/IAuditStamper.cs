@@ -13,4 +13,3 @@ internal interface IAuditStamper
     /// <summary>Whether <paramref name="entityType"/> is deleted for real despite a soft-delete flag.</summary>
     bool IsHardDelete( Type entityType );
 }
-

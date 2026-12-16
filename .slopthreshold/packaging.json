@@ -1,0 +1,5 @@
+{
+  "allow": {
+    "net8.0": "Compatibility target for net8 consumers; drop when no consuming app is on .NET 8"
+  }
+}

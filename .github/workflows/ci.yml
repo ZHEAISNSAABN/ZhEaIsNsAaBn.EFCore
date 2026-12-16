@@ -236,12 +236,18 @@ jobs:
           tar -xzf /tmp/zizmor.tar.gz -C /tmp zizmor
           /tmp/zizmor --offline --min-severity low .github/workflows/
 
-      # TODO(slopthreshold): adopt SlopThreshold here - full x semi-smelly plus the
-      # built-in ZhEaIsNsAaBn packages profile - once the next SlopThreshold release
-      # publishes (adoption deferred by decision, 2026-12-15; do not wire the 2.5.0
-      # gate). The adoption is its own PR: install-tools/zh scripts, the zh check
-      # step in this spot, and the manifest rows below flip from skip to the gate
-      # outcome.
+      # SlopThreshold 2.6.0 gate (full x semi-smelly + ZhEaIsNsAaBn profile,
+      # adopted 2026-12-16). Contract committed (zh.json, .slopthreshold gate
+      # configs + profile copy); machinery stays local, so CI runs zh check
+          # only (zh doctor grades local wiring). Drift is skipped: it
+      # compares against SonarQube state, which this job does not own.
+      - name: SlopThreshold gate (zh check)
+        id: zh
+        shell: bash
+        run: |
+          python3 -m venv /tmp/zh-venv
+          /tmp/zh-venv/bin/pip install --quiet -r requirements-tools.txt
+          /tmp/zh-venv/bin/zh check --skip drift
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -631,8 +637,7 @@ jobs:
           if-no-files-found: ignore
 
       # PR gate manifest: the shared pr-gate-comment workflow (BuildReports) renders
-      # its comment from this file. The SlopThreshold row reads skip until adoption
-      # lands (see the TODO above); the verdict counts the test row.
+      # its comment from this file; rows carry the test and SlopThreshold outcomes.
       - name: Write PR gate manifest
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         shell: bash
@@ -640,6 +645,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           TEST_OUTCOME: ${{ steps.test.outcome }}
           CONTAINER_OUTCOME: ${{ steps.test_container.outcome }}
+          ZH_OUTCOME: ${{ steps.zh.outcome }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ "$TEST_OUTCOME" = "success" ] && [ "$CONTAINER_OUTCOME" = "success" ]; then
@@ -648,6 +654,13 @@ jobs:
             test_status=fail; test_summary="Tests failed - see the CI run for details"
           else
             test_status=skip; test_summary="Tests did not run"
+          fi
+          if [ "$ZH_OUTCOME" = "success" ]; then
+            zh_status=pass; zh_summary="SlopThreshold 2.6.0 gate passed (full x semi-smelly)"
+          elif [ "$ZH_OUTCOME" = "failure" ]; then
+            zh_status=fail; zh_summary="SlopThreshold gate failed - see the CI run for details"
+          else
+            zh_status=skip; zh_summary="SlopThreshold gate did not run"
           fi
           COVERAGE_FILE="$(find artifacts/test-results -name coverage.cobertura.xml -print -quit 2>/dev/null || true)"
           COVERAGE_PERCENT=""
@@ -664,11 +677,13 @@ jobs:
             --arg test_status "$test_status" \
             --arg test_summary "$test_summary" \
             --arg coverage_percent "$COVERAGE_PERCENT" \
+            --arg zh_status "$zh_status" \
+            --arg zh_summary "$zh_summary" \
             '{project: {name: "ZhEaIsNsAaBn.EFCore", commit: $commit, version: $version},
               reports: [{slug: "unit-tests", title: "Tests (unit + SQL Server integration)", status: $test_status,
                          summary: $test_summary},
-                        {slug: "slopthreshold", title: "SlopThreshold gate", status: "skip",
-                         summary: "Adoption pending the next SlopThreshold release"}],
+                        {slug: "slopthreshold", title: "SlopThreshold gate", status: $zh_status,
+                         summary: $zh_summary}],
               coverage: (if $coverage_percent == "" then {}
                          else {percent: ($coverage_percent | tonumber), threshold: 0} end)}' \
             > artifacts/reports-input/manifest.json
@@ -694,6 +709,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           TEST_OUTCOME: ${{ steps.test.outcome }}
           CONTAINER_OUTCOME: ${{ steps.test_container.outcome }}
+          ZH_OUTCOME: ${{ steps.zh.outcome }}
           BRANCH: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
         run: |
@@ -704,6 +720,9 @@ jobs:
             status=failed; report_status=fail; summary="Tests failed - see the CI run for details"
             echo "Tests failed on $BRANCH ($COMMIT). See the CI run for the failing tests." > artifacts/unit-tests.txt
           fi
+          if [ "$ZH_OUTCOME" = "success" ]; then zh_badge_status=pass; zh_badge_message="2.6.0 full"
+          elif [ "$ZH_OUTCOME" = "failure" ]; then zh_badge_status=fail; zh_badge_message="gate failed"
+          else zh_badge_status=skip; zh_badge_message="not run"; fi
           COVERAGE_FILE="$(find artifacts/test-results -name coverage.cobertura.xml -print -quit 2>/dev/null || true)"
           echo "coverage_file=$COVERAGE_FILE" >> "$GITHUB_OUTPUT"
           jq -n \
@@ -713,6 +732,8 @@ jobs:
             --arg status "$status" \
             --arg report_status "$report_status" \
             --arg summary "$summary" \
+            --arg zh_badge_status "$zh_badge_status" \
+            --arg zh_badge_message "$zh_badge_message" \
             '{project: {name: "ZhEaIsNsAaBn.EFCore", slug: "efcore", version: $version,
                          branch: $branch, commit: $commit, status: $status,
                          repoUrl: "https://github.com/ZHEAISNSAABN/ZhEaIsNsAaBn.EFCore"},
@@ -720,7 +741,7 @@ jobs:
                           summary: $summary, textFile: "unit-tests.txt"}],
               coverage: {threshold: 0, href: "coverage/"},
               badges: [{slug: "version", label: "version", message: ("v" + $version), status: "info"},
-                       {slug: "slopthreshold", label: "SlopThreshold", message: "adoption pending", status: "skip", icon: "brand"}]}' \
+                       {slug: "slopthreshold", label: "SlopThreshold", message: $zh_badge_message, status: $zh_badge_status, icon: "brand"}]}' \
             > artifacts/manifest.json
 
       - name: Build reports site
@@ -1298,4 +1319,3 @@ jobs:
       runs-on-json: '["self-hosted","home"]'
     secrets:
       cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-

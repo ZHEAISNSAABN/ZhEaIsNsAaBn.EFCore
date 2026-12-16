@@ -1,5 +1,7 @@
 # Style guide
 
+This project adopts the Generalized Style Guide v2.3.3.
+
 The full ZhEaIsNsAaBn style guide lives with the Essentials packages
 (https://github.com/ZHEAISNSAABN/ZhEaIsNsAaBn.Essentials/blob/Dev/docs/STYLE_GUIDE.md)
 and applies here unchanged: naming, formatting (spaced parentheses, aligned
