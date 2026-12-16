@@ -547,7 +547,12 @@ cypress/screenshots/
 # Provenance: local section(s) ['zh adopt baseline (GITIGNORE_BASELINE in tools/zh.py)'] + online template(s) none (local extraction only).
 # Applies when: zh adopt installs local tooling. In ZhEaIsNsAaBn-owned repos this goes in .gitignore; in employer/neutral repos it goes to .git/info/exclude so personal tooling names are not pushed.
 # Existing .gitignore lines above were not modified, reordered or deleted by adoption.
-.slopthreshold/
+.slopthreshold/baseline.json
+.slopthreshold/stats.jsonl
+.slopthreshold/adopt-staging/
+.slopthreshold/backup/
+.slopthreshold/ADOPT-MERGE.md
+.slopthreshold/review-pack.md
 # Provenance: local section(s) ['ai-hooks-pack templates (packs/ai-hooks-pack)'] + online template(s) none (local extraction only).
 # Applies when: Every adopted repo: the wiring is recreated by zh hooks install from the pinned zh templates, so it stays out of git.
 # Existing .gitignore lines above were not modified, reordered or deleted by adoption.
