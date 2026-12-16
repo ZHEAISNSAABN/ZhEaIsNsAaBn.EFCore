@@ -238,7 +238,8 @@ jobs:
 
       # SlopThreshold 2.6.0 gate (full x semi-smelly + ZhEaIsNsAaBn profile,
       # adopted 2026-12-16). Contract committed (zh.json, .slopthreshold gate
-      # configs + profile copy); machinery stays local. Drift is skipped: it
+      # configs + profile copy); machinery stays local, so CI runs zh check
+          # only (zh doctor grades local wiring). Drift is skipped: it
       # compares against SonarQube state, which this job does not own.
       - name: SlopThreshold gate (zh check)
         id: zh
@@ -246,7 +247,6 @@ jobs:
         run: |
           python3 -m venv /tmp/zh-venv
           /tmp/zh-venv/bin/pip install --quiet -r requirements-tools.txt
-          /tmp/zh-venv/bin/zh doctor
           /tmp/zh-venv/bin/zh check --skip drift
 
       - name: Setup .NET
