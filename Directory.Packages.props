@@ -61,6 +61,6 @@
          PrivateAssets=all at the reference site, so nothing flows into package dependencies. -->
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.350" />
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.0" />
   </ItemGroup>
 </Project>
