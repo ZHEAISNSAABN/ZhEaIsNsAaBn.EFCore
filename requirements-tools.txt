@@ -1,2 +1,2 @@
-slopthreshold==2.6.0
-zheaisnsaabn==2.6.0
+slopthreshold==2.9.0
+zheaisnsaabn==2.9.0
