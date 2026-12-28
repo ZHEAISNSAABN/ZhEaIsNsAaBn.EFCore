@@ -38,8 +38,8 @@ Operating manual for this repository. The style rules live in
   test assertion message.
 - Public files are visitor-facing: no maintainer setup checklists, no repo
   variable lists, no internal process notes in READMEs or docs.
-- SlopThreshold 2.6.0 adopted full x semi-smelly + the ZhEaIsNsAaBn packages
-  profile (2026-12-16): contract committed (zh.json, .slopthreshold gate
+- SlopThreshold 2.9.0 adopted full x semi-smelly + the ZhEaIsNsAaBn packages
+  profile (adopted 2026-12-16, upgraded 2026-12-28): contract committed (zh.json, .slopthreshold gate
   configs + profile copy), machinery local-only via scripts/install-tools.sh.
 
 <!-- zh-hooks:start -->

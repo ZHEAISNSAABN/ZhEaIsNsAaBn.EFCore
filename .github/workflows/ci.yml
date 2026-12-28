@@ -236,7 +236,7 @@ jobs:
           tar -xzf /tmp/zizmor.tar.gz -C /tmp zizmor
           /tmp/zizmor --offline --min-severity low .github/workflows/
 
-      # SlopThreshold 2.6.0 gate (full x semi-smelly + ZhEaIsNsAaBn profile,
+      # SlopThreshold 2.9.0 gate (full x semi-smelly + ZhEaIsNsAaBn profile,
       # adopted 2026-12-16). Contract committed (zh.json, .slopthreshold gate
       # configs + profile copy); machinery stays local, so CI runs zh check
           # only (zh doctor grades local wiring). Drift is skipped: it
@@ -656,7 +656,7 @@ jobs:
             test_status=skip; test_summary="Tests did not run"
           fi
           if [ "$ZH_OUTCOME" = "success" ]; then
-            zh_status=pass; zh_summary="SlopThreshold 2.6.0 gate passed (full x semi-smelly)"
+            zh_status=pass; zh_summary="SlopThreshold 2.9.0 gate passed (full x semi-smelly)"
           elif [ "$ZH_OUTCOME" = "failure" ]; then
             zh_status=fail; zh_summary="SlopThreshold gate failed - see the CI run for details"
           else
@@ -720,7 +720,7 @@ jobs:
             status=failed; report_status=fail; summary="Tests failed - see the CI run for details"
             echo "Tests failed on $BRANCH ($COMMIT). See the CI run for the failing tests." > artifacts/unit-tests.txt
           fi
-          if [ "$ZH_OUTCOME" = "success" ]; then zh_badge_status=pass; zh_badge_message="2.6.0 full"
+          if [ "$ZH_OUTCOME" = "success" ]; then zh_badge_status=pass; zh_badge_message="2.9.0 full"
           elif [ "$ZH_OUTCOME" = "failure" ]; then zh_badge_status=fail; zh_badge_message="gate failed"
           else zh_badge_status=skip; zh_badge_message="not run"; fi
           COVERAGE_FILE="$(find artifacts/test-results -name coverage.cobertura.xml -print -quit 2>/dev/null || true)"
